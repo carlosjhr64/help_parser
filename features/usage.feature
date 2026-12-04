@@ -10,6 +10,12 @@ Feature: Testing examples/usage
     * Then stderr is "Please match usage."
     * Then stdout is ""
 
+  Scenario: Plain in tty
+    * When we run command in tty
+    * Then exit status is "64"
+    * Then stderr is red "Please match usage."
+    * Then stdout is ""
+
   Scenario: a: abc
     * Given option "a: abc"
     * When we run command
