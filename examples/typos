@@ -1,12 +1,14 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 require 'json'
 require_relative '../lib/help_parser'
 
-HELP = <<~HELP
+HELP = <<~HELP.freeze
   ### The Help ###
   Usage:
-    #{File.basename($0)} :options+
-    #{File.basename($0)} :alternate+ <string>
+    #{File.basename($PROGRAM_NAME)} :options+
+    #{File.basename($PROGRAM_NAME)} :alternate+ <string>
   Options:
     -a --abc
     -x --xyz

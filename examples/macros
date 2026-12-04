@@ -1,4 +1,6 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 require_relative '../lib/help_parser'
 
 HELP = <<~HELP
@@ -32,7 +34,7 @@ HelpParser.rational(:rational, :rationals)
 HelpParser.csv(:csv, :csvs)
 HelpParser.split(:csvi, :csvis, sep: ',', map: :to_i)
 
-OPTIONS = HelpParser[nil, HELP, ['cmd']+ARGV]
+OPTIONS = HelpParser[nil, HELP, ['cmd'] + ARGV]
 
 case OPTIONS[1]
 when 'names:'
@@ -48,11 +50,11 @@ when 'CSVs:'
 when 'CSVIs:'
   pp OPTIONS.csvis
 else
-  _ = nil
-  pp _ unless (_=OPTIONS.name).nil?
-  pp _ unless (_=OPTIONS.integer).nil?
-  pp _ unless (_=OPTIONS.float).nil?
-  pp _ unless (_=OPTIONS.rational).nil?
-  pp _ unless (_=OPTIONS.csv).nil?
-  pp _ unless (_=OPTIONS.csvi).nil?
+  var = nil
+  pp var unless (var = OPTIONS.name).nil?
+  pp var unless (var = OPTIONS.integer).nil?
+  pp var unless (var = OPTIONS.float).nil?
+  pp var unless (var = OPTIONS.rational).nil?
+  pp var unless (var = OPTIONS.csv).nil?
+  pp var unless (var = OPTIONS.csvi).nil?
 end

@@ -1,4 +1,6 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 require 'json'
 require_relative '../lib/help_parser'
 
@@ -20,6 +22,6 @@ HELP
 # The trick here is that the ARGF type
 # triggers the cleanup of ARGV.
 OPTIONS = HelpParser['1.2.3', HELP]
-while (line=gets)
+while (line = gets)
   puts line
 end

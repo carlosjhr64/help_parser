@@ -1,4 +1,6 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 require_relative '../lib/help_parser'
 
 # README help synopsis from version VI, Tweeker.
@@ -36,7 +38,7 @@ VERSION = '6.5.0'
 HelpParser.float(:value)     # for options.value  : Float
 HelpParser.integer(:number)  # for options.number : Int32 | Nil
 
-options = HelpParser[VERSION, HELP, ['tweeker']+ARGV]
+options = HelpParser[VERSION, HELP, ['tweeker'] + ARGV]
 hash = options.to_h
 pp hash # to inspect the hash
 

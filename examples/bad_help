@@ -1,17 +1,19 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 require 'json'
 require_relative '../lib/help_parser'
 
 def index
   ARGV.shift.to_i
-rescue
+rescue StandardError
   0
 end
 
-PN = File.basename($0)
+PN = File.basename($PROGRAM_NAME)
 
 # duplicate in usage
-HELP0 = <<~HELP
+HELP0 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <args> <args>
     #{PN} [:options+] <args+>
@@ -22,7 +24,7 @@ HELP0 = <<~HELP
 HELP
 
 # spelling :optoins
-HELP1 = <<~HELP
+HELP1 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:optoins+] <args>+
@@ -33,7 +35,7 @@ HELP1 = <<~HELP
 HELP
 
 # format <args+> instead of <args>+
-HELP2 = <<~HELP
+HELP2 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args+>
@@ -44,7 +46,7 @@ HELP2 = <<~HELP
 HELP
 
 # duplicate flag number
-HELP3 = <<~HELP
+HELP3 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args>+
@@ -56,7 +58,7 @@ HELP3 = <<~HELP
 HELP
 
 # default abc not NUMBER
-HELP4 = <<~HELP
+HELP4 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args>+
@@ -67,7 +69,7 @@ HELP4 = <<~HELP
 HELP
 
 # bad type spec
-HELP5 = <<~HELP
+HELP5 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args>+
@@ -78,7 +80,7 @@ HELP5 = <<~HELP
 HELP
 
 # unbalaced
-HELP6 = <<~HELP
+HELP6 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] [<args>+
@@ -89,7 +91,7 @@ HELP6 = <<~HELP
 HELP
 
 # bad option spec
-HELP7 = <<~HELP
+HELP7 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args>+
@@ -100,7 +102,7 @@ HELP7 = <<~HELP
 HELP
 
 # unused Extra
-HELP8 = <<~HELP
+HELP8 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args>+
@@ -113,7 +115,7 @@ HELP8 = <<~HELP
 HELP
 
 # Extra cases not given
-HELP9 = <<~HELP
+HELP9 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:extra+] <args>+
@@ -125,7 +127,7 @@ HELP9 = <<~HELP
 HELP
 
 # extraneous spaces
-HELP10 = <<~HELP
+HELP10 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:extra+] <args>+
@@ -139,7 +141,7 @@ HELP10 = <<~HELP
 HELP
 
 # inconsitent arg1
-HELP11 = <<~HELP
+HELP11 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1=PHONE> <arg2>
     #{PN} [:extra+] <arg1=NUMBER>
@@ -153,7 +155,7 @@ HELP11 = <<~HELP
 HELP
 
 # bad regex for PHONE
-HELP12 = <<~HELP
+HELP12 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1=NUMBER> <arg2=PHONE>
     #{PN} [:extra+] <arg1=NUMBER>
@@ -167,7 +169,7 @@ HELP12 = <<~HELP
 HELP
 
 # missing type definition for EXTRA
-HELP13 = <<~HELP
+HELP13 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1=EXTRA> <arg2=PHONE>
     #{PN} [:extra+] <arg1=EXTRA>
@@ -181,7 +183,7 @@ HELP13 = <<~HELP
 HELP
 
 # duplicate flag n
-HELP14 = <<~HELP
+HELP14 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1> <arg2>
     #{PN} [:options+] <args>+
@@ -193,7 +195,7 @@ HELP14 = <<~HELP
 HELP
 
 # duplicate exclusive flags(a,b)
-HELP15 = <<~HELP
+HELP15 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1>
   Options:
@@ -205,7 +207,7 @@ HELP15 = <<~HELP
 HELP
 
 # But this one is good!
-HELP16 = <<~HELP
+HELP16 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1>
   Options:
@@ -221,7 +223,7 @@ HELP16 = <<~HELP
 HELP
 
 # --long -s \tOK? No!
-HELP17 = <<~HELP
+HELP17 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1>
   Options:
@@ -230,7 +232,7 @@ HELP17 = <<~HELP
 HELP
 
 # Accidental double exclusive
-HELP18 = <<~HELP
+HELP18 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1>
   Options:
@@ -241,7 +243,7 @@ HELP18 = <<~HELP
 HELP
 
 # Accidental double inclusive
-HELP19 = <<~HELP
+HELP19 = <<~HELP.freeze
   Usage:
     #{PN} [:options+] <arg1>
   Options:
@@ -252,7 +254,7 @@ HELP19 = <<~HELP
 HELP
 
 # Lists(Array) vs Value arguments
-HELP20 = <<~HELP
+HELP20 = <<~HELP.freeze
   Usage:
     #{PN} value <arg>
     #{PN} list <arg>+
@@ -263,7 +265,7 @@ HELPS = [
   HELP6, HELP7, HELP8, HELP9, HELP10,
   HELP11, HELP12, HELP13, HELP14, HELP15,
   HELP16, HELP17, HELP18, HELP19, HELP20
-]
+].freeze
 
 OPTIONS = HelpParser['1.2.3', HELPS[index], [PN, '--help', '-h']]
 puts OPTIONS.to_h.to_json

@@ -1,4 +1,6 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 require 'help_parser'
 
 HELP = <<~HELP
@@ -49,7 +51,7 @@ HELP
 
 VERSION = '1.2.3'
 
-OPTIONS = HelpParser[VERSION, HELP] #~> HelpParser
+OPTIONS = HelpParser[VERSION, HELP] # ~> HelpParser
 
 # Macros:
 HelpParser.integer(:age) # for OPTIONS.age : Integer | Nil
@@ -66,6 +68,7 @@ OPTIONS.args.class           #=> Array
 OPTIONS.arg.class            #=> NilClass
 OPTIONS.arg?.class           #=> FalseClass
 
+# rubocop:disable-next Metrics/MethodLength
 def invoke_the_command
   require 'zlib'
   require 'base64'
@@ -84,10 +87,11 @@ def invoke_the_command
   OHNOOO
   puts Zlib::Inflate.inflate Base64.decode64 ohnooo
 end
-invoke_the_command if OPTIONS.args==%w[touch that] ||
-                      OPTIONS.touch=='that' ||
+# rubocop:disable-next Lint/FloatComparison
+invoke_the_command if OPTIONS.args == %w[touch that] ||
+                      OPTIONS.touch == 'that' ||
                       (OPTIONS.invoke &&
-                       OPTIONS.arg? && OPTIONS.arg==6.66) ||
+                       OPTIONS.arg? && OPTIONS.arg == 6.66) ||
                       (OPTIONS.arg1 &&
-                       OPTIONS.arg1=='touch' &&
-                       OPTIONS.arg2=='that')
+                       OPTIONS.arg1 == 'touch' &&
+                       OPTIONS.arg2 == 'that')
