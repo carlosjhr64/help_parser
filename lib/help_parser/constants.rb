@@ -91,6 +91,6 @@ module HelpParser
   MSG = ->(msg, *keys) { "#{msg}:  #{keys.join(' ')}" }
   F2K = ->(f) { f[1] == '-' ? f[2..((f.index('=') || 0) - 1)] : f[1] }
   REDTTY = lambda do |msg, out = $stderr|
-    out.tty? ? out.puts("\033[0;31m#{msg}\033[0m") : out.puts(msg)
+    out.tty? ? out.puts("\e[0;31;49m#{msg}\e[0m") : out.puts(msg)
   end
 end
