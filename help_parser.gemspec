@@ -27,7 +27,7 @@ Gem::Specification.new do |s|
     lib/help_parser/macros.rb
     lib/help_parser/options.rb
     lib/help_parser/parse_argv.rb
-    lib/help_parser/parseh.rb
+    lib/help_parser/parse_help.rb
     lib/help_parser/parseu.rb
     lib/help_parser/validate.rb
   ]

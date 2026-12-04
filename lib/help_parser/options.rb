@@ -17,10 +17,10 @@ module HelpParser
       if help
         help = String(help)
         if HLP.any? { @hash.key? it }
-          HelpParser.parseh(help, validate: true) if HLP.all? { @hash.key? it }
+          Validate.new(help) if HLP.all? { @hash.key? it }
           raise HelpException, help
         end
-        specs = HelpParser.parseh(help)
+        specs = ParseHelp.new(help).specs
         Completion.new(@hash, specs)
         if (exclusive = specs[EXCLUSIVE])
           exclusive.each do |x|
