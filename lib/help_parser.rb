@@ -27,5 +27,3 @@ module HelpParser
     e.exit
   end
 end
-# Requires:
-# `ruby`
