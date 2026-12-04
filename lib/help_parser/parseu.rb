@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 
+# :reek:IrresponsibleModule
 module HelpParser
   # Chars := String.split(/\t/,2).first.strip.chars
   # Token := String=~/^[^ \[\]]$/
   # Note that emergent Token is String=~/^[^\s\[\]]$/
   # Tokens := Array(Token|Tokens)
+  # :reek:DuplicateMethodCall
+  # :reek:TooManyStatements
+  # :reek:UncommunicativeVariableName
+  # rubocop:disable-next Metrics/MethodLength
   def self.parseu(chars)
     tokens = []
     token = ''

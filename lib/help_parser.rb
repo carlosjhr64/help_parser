@@ -11,10 +11,12 @@ require_relative 'help_parser/completion'
 require_relative 'help_parser/options'
 require_relative 'help_parser/macros'
 
+# :reek:IrresponsibleModule
 module HelpParser
   VERSION = '9.0.261204'
   autoload :Validate, 'help_parser/validate'
 
+  # :reek:UncommunicativeVariableName
   def self.[](
     version = nil,
     help    = nil,
@@ -25,6 +27,5 @@ module HelpParser
     e.exit
   end
 end
-
 # Requires:
 # `ruby`

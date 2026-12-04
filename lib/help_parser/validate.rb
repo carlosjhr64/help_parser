@@ -2,7 +2,9 @@
 
 require 'English'
 module HelpParser
+  # :reek:IrresponsibleModule
   module Validate
+    # :reek:UncommunicativeVariableName
     def self.balanced_brackets(chars)
       count = 0
       chars.each do |c|
@@ -12,9 +14,12 @@ module HelpParser
       raise HelpError, MSG[UNBALANCED, chars.join] unless count.zero?
     end
 
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def self.usage_tokens(tokens)
       words = []
       tokens.flatten.each do |token|
+        # rubocop:disable-next Lint/UnderscorePrefixedVariableName
         raise HelpError, MSG[UNRECOGNIZED_TOKEN, token] unless
         [FLAG, LITERAL, VARIABLE, FLAG_GROUP]
         .detect { (_ = token.match it) && words.push(_[:k]) }
@@ -24,6 +29,13 @@ module HelpParser
       end
     end
 
+    # :reek:DuplicateMethodCall
+    # :reek:NestedIterators
+    # :reek:NilCheck
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
     def self.usage_specs(specs)
       flags = specs.except(*RESERVED).values.flatten
                    .select { it[0] == '-' }.map { F2K[it] }
@@ -74,7 +86,15 @@ module HelpParser
         raise HelpError, MSG[MISSING_USAGE, key] unless group.include?(key)
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
 
+    # :reek:NestedIterators
+    # :reek:NilCheck
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
     def self.k2t2r(specs, k2t, t2r)
       a = k2t.values.uniq.sort
       b = t2r.keys.sort
@@ -105,5 +125,7 @@ module HelpParser
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
   end
 end

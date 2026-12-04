@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
+# :reek:IrresponsibleModule
 module HelpParser
+  # :reek:BooleanParameter
+  # :reek:ControlParameter
+  # :reek:DuplicateMethodCall
+  # :reek:TooManyStatements
+  # rubocop:disable Metrics/AbcSize, Metrics/BlockLength
+  # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
+  # rubocop:disable Metrics/PerceivedComplexity
   def self.parseh(help, validate: false)
     specs = NoDupHash.new
     name = ''
@@ -59,4 +67,7 @@ module HelpParser
     end
     specs
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/BlockLength
+  # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength
+  # rubocop:enable Metrics/PerceivedComplexity
 end

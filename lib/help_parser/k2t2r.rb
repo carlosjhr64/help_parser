@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
+# :reek:IrresponsibleModule
 module HelpParser
   # k2t is an acronym for the "key to type" mapping
+  # :reek:TooManyStatements
+  # :reek:UncommunicativeVariableName
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
   def self.k2t(specs)
     k2t = NoDupHash.new
     # If specs section is not a RESERVED section, it's an options list.
@@ -12,6 +17,7 @@ module HelpParser
       if (match = VARIABLE.match(token) || LONG.match(token))
         name = match[:k]
         type = match[:t]
+        # rubocop:disable-next Lint/UnderscorePrefixedVariableName
         if (_ = k2t[name])
           raise HelpError, MSG[INCONSISTENT, name, type, _] unless type == _
         else
@@ -24,8 +30,12 @@ module HelpParser
     end
     k2t
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
 
   # t2r is an acronym for "type to regexp"
+  # :reek:TooManyStatements
+  # rubocop:disable-next Metrics/MethodLength
   def self.t2r(specs)
     if (types = specs[TYPES])
       t2r = NoDupHash.new

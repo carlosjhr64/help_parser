@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 module HelpParser
+  # :reek:IrresponsibleModule
+  # rubocop:disable-next Metrics/ClassLength
   class Completion
+    # :reek:UncommunicativeVariableName
     def initialize(hash, specs)
       @hash = hash
       @specs = specs
@@ -15,6 +18,8 @@ module HelpParser
     end
 
     # Prepare ARGV for ARGF.
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def handle_argf(k2t)
       files = @hash.select { |k, _| k2t[k] == 'ARGF' }.map { |_, v| v }.flatten
       e = files.reject { File.exist? it }.join(', ')
@@ -24,6 +29,10 @@ module HelpParser
     end
 
     # Which usage does the user's command options match?
+    # :reek:NestedIterators
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
+    # rubocop:disable-next Metrics/MethodLength, Naming/PredicateMethod
     def usage
       @specs[USAGE].each do |cmd|
         i = matches(cmd)
@@ -40,6 +49,9 @@ module HelpParser
     end
 
     # Diagnose user's usage.
+    # :reek:NestedIterators
+    # :reek:TooManyStatements
+    # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
     def diagnose
       dict = {}
       @specs.each do |section, list|
@@ -58,6 +70,11 @@ module HelpParser
       raise UsageError, MATCH_USAGE
     end
 
+    # :reek:DuplicateMethodCall
+    # :reek:NestedIterators
+    # :reek:TooManyStatements
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:disable Metrics/MethodLength
     def types
       t2r = HelpParser.t2r(@specs)
       k2t = HelpParser.k2t(@specs)
@@ -83,7 +100,17 @@ module HelpParser
       end
       k2t
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:enable Metrics/MethodLength
 
+    # :reek:DuplicateMethodCall
+    # :reek:NestedIterators
+    # :reek:NilCheck
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
+    # rubocop:disable Metrics/AbcSize, Metrics/BlockLength
+    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
+    # rubocop:disable Metrics/PerceivedComplexity
     def pad
       # Synonyms and defaults:
       @specs.each do |section, options|
@@ -125,7 +152,19 @@ module HelpParser
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/BlockLength
+    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength
+    # rubocop:enable Metrics/PerceivedComplexity
 
+    # :reek:DuplicateMethodCall
+    # :reek:NestedIterators
+    # :reek:NilCheck
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeParameterName
+    # :reek:UncommunicativeVariableName
+    # rubocop:disable Metrics/AbcSize, Metrics/BlockLength
+    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
+    # rubocop:disable Metrics/PerceivedComplexity, Naming/MethodParameterName
     def matches(cmd, i = 0)
       keys = @hash.keys
       cmd.each do |token|
@@ -142,6 +181,7 @@ module HelpParser
           key = keys[i]
           raise NoMatch unless key.is_a? String
 
+          # rubocop:disable-next Style/MultilineBlockChain
           list = @specs[group].flatten.select do |f|
             f[0] == '-'
           end.map { |f| F2K[f] }
@@ -183,5 +223,8 @@ module HelpParser
       end
       i
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/BlockLength
+    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength
+    # rubocop:enable Metrics/PerceivedComplexity, Naming/MethodParameterName
   end
 end

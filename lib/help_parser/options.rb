@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
 module HelpParser
+  # :reek:IrresponsibleModule
   class Options
+    # :reek:DuplicateMethodCall
+    # :reek:UncommunicativeVariableName
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
     def initialize(version, help, argv)
       @hash = HelpParser.parsea(argv)
       if version && VSN.any? { @hash.key? it }
@@ -42,19 +47,27 @@ module HelpParser
       $VERBOSE = true if @hash[VRBS] == true
       $DEBUG = true if @hash[DBG] == true
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
 
     def to_h
       @hash
     end
 
+    # :reek:UncommunicativeParameterName
+    # rubocop:disable Naming/MethodParameterName
     def [](k)
       @hash[k]
     end
 
+    # :reek:BooleanParameter
+    # :reek:UncommunicativeParameterName
     def respond_to_missing?(m, include_all = false)
       m[-1] == '!' ? super : true
     end
 
+    # :reek:NilCheck
+    # :reek:UncommunicativeParameterName
     def method_missing(m, *args, &block)
       super unless respond_to_missing?(m)
       unless args.empty? && block.nil?
@@ -63,5 +76,6 @@ module HelpParser
 
       m[-1] == '?' ? @hash.key?(m[0..-2].to_s) : @hash[m.to_s]
     end
+    # rubocop:enable Naming/MethodParameterName
   end
 end

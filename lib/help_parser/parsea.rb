@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
+# :reek:IrresponsibleModule
 module HelpParser
+  # :reek:DuplicateMethodCall
+  # :reek:NestedIterators
+  # :reek:TooManyStatements
+  # :reek:UncommunicativeVariableName
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
   def self.parsea(argv)
     hsh = ArgvHash.new
     n = 0
@@ -32,4 +39,6 @@ module HelpParser
     end
     hsh
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
 end

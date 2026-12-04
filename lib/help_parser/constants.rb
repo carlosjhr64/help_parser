@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# :reek:TooManyConstants
+# :reek:UncommunicativeVariableName
 module HelpParser
   VSN = %w[v version].freeze
   HLP = %w[h help].freeze
@@ -21,15 +23,18 @@ module HelpParser
   # usage
   FLAG       = /^--?(?<k>\w+)$/
   LITERAL    = /^(?<k>\w[\w.-]*:?)$/
+  # rubocop:disable-next Lint/MixedRegexpCaptureTypes
   VARIABLE   = /^<(?<k>\w+)(=(?<t>[A-Z]+))?>(?<p>[+])?$/
   FLAG_GROUP = /^:(?<k>\w+)(?<p>[+])?$/
 
   # spec --?w+
   SHORT = /^-(?<s>\w)$/
+  # rubocop:disable-next Lint/MixedRegexpCaptureTypes
   LONG  = /^--(?<k>\w+)(=(?<t>[A-Z]+))?(,?\s+(?<d>[^-\s]\S*))?$/
 
   # spec -w,? --w+
   SHORT_LONG         = /^-(?<s>\w),?\s+--(?<k>\w+)$/
+  # rubocop:disable-next Lint/MixedRegexpCaptureTypes
   SHORT_LONG_DEFAULT =
     /^-(?<s>\w),?\s+--(?<k>\w+)(=(?<t>[A-Z]+))?,?\s+(?<d>\S*)$/
 

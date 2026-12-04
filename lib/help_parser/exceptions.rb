@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module HelpParser
+  # :reek:InstanceVariableAssumption
+  # :reek:IrresponsibleModule
   class HelpParserException < StandardError
     def _init
       @code = 1
@@ -22,24 +24,28 @@ module HelpParser
     end
   end
 
+  # :reek:IrresponsibleModule
   class VersionException < HelpParserException
     def _init
       @code = 0
     end
   end
 
+  # :reek:IrresponsibleModule
   class HelpException < HelpParserException
     def _init
       @code = 0
     end
   end
 
+  # :reek:IrresponsibleModule
   class UsageError < HelpParserException
     def _init
       @code = EX_USAGE
     end
   end
 
+  # :reek:IrresponsibleModule
   class SoftwareError < HelpParserException
     # Stuff that should not happen
     def _init
@@ -47,6 +53,7 @@ module HelpParser
     end
   end
 
+  # :reek:IrresponsibleModule
   class NoMatch < HelpParserException
     # used to short-circuit out
     def _init
@@ -59,6 +66,7 @@ module HelpParser
     end
   end
 
+  # :reek:IrresponsibleModule
   class HelpError < HelpParserException
     def _init
       @code = EX_CONFIG

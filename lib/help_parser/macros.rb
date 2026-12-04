@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
+# :reek:IrresponsibleModule
 module HelpParser
+  # :reek:UncommunicativeVariableName
+  # rubocop:disable-next Metrics/MethodLength
   def self.map(*names, map:)
     names.each do |name|
       Options.instance_eval do
@@ -19,6 +22,9 @@ module HelpParser
   def self.float(*names)    = HelpParser.map(*names, map: :to_f)
   def self.rational(*names) = HelpParser.map(*names, map: :to_r)
 
+  # :reek:TooManyStatements
+  # :reek:UncommunicativeVariableName
+  # rubocop:disable-next Metrics/MethodLength
   def self.split(*names, sep:, map:)
     names.each do |name|
       Options.instance_eval do
