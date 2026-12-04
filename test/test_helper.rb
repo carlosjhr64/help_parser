@@ -8,6 +8,7 @@ require 'prism'
 # wile: require 'reek'
 # wile: require 'rubocop'
 # wile: require 'wile'
+# wile: require 'neovim'
 # wile: os `diff,git,reek,rubocop`
 
 String.disable_colorization = true unless $stdout.tty? &&
