@@ -1,6 +1,6 @@
 # Help Parser IX: Revelations
 
-* [VERSION 9.0.240926](https://github.com/carlosjhr64/help_parser/releases)
+* [VERSION 9.0.261204](https://github.com/carlosjhr64/help_parser/releases)
 * [github](https://www.github.com/carlosjhr64/help_parser)
 * [rubygems](https://rubygems.org/gems/help_parser)
 
@@ -9,6 +9,9 @@
 Options parsing based on your help text.
 
 ## INSTALL:
+
+* Required Ruby version: `>= 4.0`
+
 ```console
 $ gem install help_parser
 ```
@@ -120,7 +123,7 @@ OPTIONS.stop #=> nil
 
 (The MIT License)
 
-Copyright (c) 2024 CarlosJHR64
+Copyright (c) 2026 CarlosJHR64
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the

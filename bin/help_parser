@@ -2,7 +2,7 @@
 require 'help_parser'
 
 HelpParser[HelpParser::VERSION, <<~HELP]
-  ## HelpParser ##
+  ## help_parser ##
   Usage:
     help_parser [:options+]
   Options:

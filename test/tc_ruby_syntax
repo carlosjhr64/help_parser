@@ -1,22 +1,28 @@
 #!/usr/bin/env ruby
-require 'test/unit'
-require 'colorize'
+# frozen_string_literal: true
 
+# wile: os `ruby`
+
+require_relative 'test_helper'
+
+# Ruby Syntax Tests
 class TestRubySyntax < Test::Unit::TestCase
   def test_ruby_syntax
-    # Get all files in git...
-    `git ls-files`.lines.map(&:chomp)
-    # select rb files, skip others(md,txt,etc.), and select ruby executables...
-    .select{/\.rb$/.match?_1 or (!/\.\w*$/.match?_1 and _bang_ruby?_1)}
-    # and iterate!
-    .each do |fn|
-      msg = "\n#### SYNTAX: ####\n# #{fn}\n#################".red
-      assert system("ruby -c #{fn} >/dev/null"), msg
-    end
+    files = ruby_files
+    flunk 'No files found for ruby syntax check!'.red if files.empty?
+
+    files.each { check_syntax(it) }
   end
+
   private
-  def _bang_ruby?(fn)
-    return false if File.directory?(fn) || !File.executable?(fn)
-    /^#!.*\bruby$/.match? File.read(fn,80).lines[0].rstrip
+
+  def check_syntax(filename)
+    res = system('ruby', '-c', filename, out: File::NULL, err: File::NULL)
+    flunk 'ruby command not found!'.red if res.nil?
+    unless res
+      err = IO.popen(['ruby', '-c', filename], err: %i[child out], &:read)
+      flunk "# SYNTAX: #{filename}\n#{err}".red
+    end
+    assert res
   end
 end

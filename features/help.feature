@@ -1,5 +1,5 @@
 @help
-Feature: Testing help_parser help
+Feature: Testing help_parser help option
 
   Background:
     * Given command "./bin/help_parser"
@@ -9,16 +9,22 @@ Feature: Testing help_parser help
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
+    * Then header is "## help_parser ##"
+    * Then stdout includes "Usage:"
 
   Scenario: -h
     * Given option "-h"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
+    * Then header is "## help_parser ##"
+    * Then stdout includes "Usage:"
 
-  # HelpParser checks for errors when both flags are set
+  # Setting both -h and --help triggers HelpParser's validation
   Scenario: -h --help
     * Given option "-h --help"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
+    * Then header is "## help_parser ##"
+    * Then stdout includes "Usage:"
