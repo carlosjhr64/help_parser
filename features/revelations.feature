@@ -21,15 +21,15 @@ Feature: Testing examples/revelations
   Scenario: -a
     * Given option "-a"
     * When we run command
-    * Then stdout is '{0=>"revelations", "a"=>true, "all"=>"y"}'
+    * Then stdout is '{0 => "revelations", "a" => true, "all" => "y"}'
   Scenario: --all
     * Given option "--all"
     * When we run command
-    * Then stdout is '{0=>"revelations", "a"=>true, "all"=>"y"}'
+    * Then stdout is '{0 => "revelations", "a" => true, "all" => "y"}'
   Scenario: --all=n
     * Given option "--all=n"
     * When we run command
-    * Then stdout is '{0=>"revelations", "all"=>"n", "a"=>true}'
+    * Then stdout is '{0 => "revelations", "all" => "n", "a" => true}'
 
   Scenario: --start --stop=123
     * Given option "--start --stop=123"

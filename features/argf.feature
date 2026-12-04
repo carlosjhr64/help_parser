@@ -16,11 +16,11 @@ Feature: Testing ARGF ARGV handling
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
-    * Then stdout matches /^Copyright \(c\) \d\d\d\d \w+$/"
+    * Then stdout matches /^Copyright \(c\) \d\d\d\d \w+$/
 
   Scenario: wut
     * Given options "--wut README.md TODO.md | wc -l"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
-    * Then stdout matches /^\d+$/"
+    * Then stdout matches /^\d+$/

@@ -39,18 +39,18 @@ Feature: Testing examples/tweeker
     * Then header is "# The Tweeker Command #"
 
   Scenario: First Usage
-  # {0=>"tweeker",
-  #  "s"=>true,
-  #  "name"=>"Joe",
-  #  "a"=>true,
-  #  1=>"one",
-  #  2=>"two",
-  #  3=>"three",
-  #  "args"=>["one", "two", "three"],
-  #  "long"=>true,
-  #  "number"=>"5",
-  #  "value"=>"1.23",
-  #  "all"=>"y"}
+  # {0 => "tweeker",
+  #  "s" => true,
+  #  "name" => "Joe",
+  #  "a" => true,
+  #  1 => "one",
+  #  2 => "two",
+  #  3 => "three",
+  #  "args" => ["one", "two", "three"],
+  #  "long" => true,
+  #  "number" => "5",
+  #  "value" => "1.23",
+  #  "all" => "y"}
   # "Joe"
   # ["one", "two", "three"]
   # 1.23
@@ -59,16 +59,16 @@ Feature: Testing examples/tweeker
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
-    * Then digest is "71ab7a0d6d3e617e9a699d851f7a832a"
+    * Then digest is "df1d87511e6c2878daeaf680187bb56b"
 
   Scenario: Second Usage
-  # {0=>"tweeker", "V"=>true, 1=>"Joe", "arg"=>"Joe"}
+  # {0 => "tweeker", "V" => true, 1 => "Joe", "arg" => "Joe"}
   # nil
     * Given option "-V Joe"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
-    * Then digest is "18ba9a5cfd4b12b819c76839a5c7da4c"
+    * Then digest is "c4010c5a02dd5797404b4d7d686c5c31"
 
   Scenario: -s --long synonyms
     * Given option "-s --long synonyms"
@@ -94,14 +94,14 @@ Feature: Testing examples/tweeker
   Scenario: --number=BAD number
   ## Note that "BAD".to_i is 0 in the ruby version, so
   ## you really need to type it.
-  # {0=>"tweeker", "number"=>"BAD", 1=>"number", "args"=>["number"]}
+  # {0 => "tweeker", "number" => "BAD", 1 => "number", "args" => ["number"]}
   # ["number"]
   # 0
     * Given option "--number=BAD number"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
-    * Then digest is "fce7d4155de56f27fb75b2735d3e5364"
+    * Then digest is "dfd3761137e022c76a146d925aaf3f5f"
 
   Scenario: --to_be --not_to_be
     * Given option "--to_be --not_to_be Joe"
