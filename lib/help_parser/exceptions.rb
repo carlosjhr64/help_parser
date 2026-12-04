@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module HelpParser
-  class HelpParserException < Exception
+  class HelpParserException < StandardError
     def _init
       @code = 1
     end

@@ -1,21 +1,25 @@
+# frozen_string_literal: true
+
 module HelpParser
   class Completion
     def initialize(hash, specs)
-      @hash,@specs = hash,specs
+      @hash = hash
+      @specs = specs
       @cache = NoDupHash.new
       usage or diagnose if @specs.key?(USAGE)
       pad
-      if @specs.key?(TYPES)
-        k2t = types
-        handle_argf(k2t) if k2t.detect{|_,v|v=='ARGF'}
-      end
+      return unless @specs.key?(TYPES)
+
+      k2t = types
+      handle_argf(k2t) if k2t.detect { |_, v| v == 'ARGF' }
     end
 
     # Prepare ARGV for ARGF.
     def handle_argf(k2t)
-      files = @hash.select{|k,_|k2t[k]=='ARGF'}.map{|_,v|v}.flatten
-      e = files.reject{File.exist?_1}.join(', ')
+      files = @hash.select { |k, _| k2t[k] == 'ARGF' }.map { |_, v| v }.flatten
+      e = files.reject { File.exist? it }.join(', ')
       raise UsageError, MSG[NOT_EXIST, e] unless e.empty?
+
       ARGV.replace files
     end
 
@@ -23,8 +27,9 @@ module HelpParser
     def usage
       @specs[USAGE].each do |cmd|
         i = matches(cmd)
-        raise NoMatch unless @hash.size==i
-        @cache.each{|k,v|@hash[k]=v} # Variables
+        raise NoMatch unless @hash.size == i
+
+        @cache.each { |k, v| @hash[k] = v } # Variables
         return true # Good! Found matching usage.
       rescue NoMatch
         next
@@ -37,36 +42,39 @@ module HelpParser
     # Diagnose user's usage.
     def diagnose
       dict = {}
-      @specs.each do |section,list|
+      @specs.each do |section, list|
         next if RESERVED.include? section
-        list.flatten.select{_1[0]=='-'}.each do |key_type|
+
+        list.flatten.select { it[0] == '-' }.each do |key_type|
           key_type.scan(/\w+/) do |key|
-            dict[key]=true
+            dict[key] = true
             break
           end
         end
       end
-      typos = @hash.keys.select{_1.is_a?(String) && !dict[_1]}
+      typos = @hash.keys.select { it.is_a?(String) && !dict[it] }
       raise UsageError, MSG[UNRECOGNIZED, typos] unless typos.empty?
 
       raise UsageError, MATCH_USAGE
     end
 
     def types
-      t2r,k2t = HelpParser.t2r(@specs),HelpParser.k2t(@specs)
-      @hash.each do |key,value|
-        next unless key.is_a?(String) && (type=k2t[key])
+      t2r = HelpParser.t2r(@specs)
+      k2t = HelpParser.k2t(@specs)
+      @hash.each do |key, value|
+        next unless key.is_a?(String) && (type = k2t[key])
+
         regex = t2r[type]
         case value
         when String
-          unless value=~regex
+          unless value =~ regex
             raise UsageError, "--#{key}=#{value} !~ #{type}=#{regex.inspect}"
           end
         when Array
           value.each do |string|
-            unless string=~regex
+            unless string =~ regex
               raise UsageError,
-                "--#{key}=#{string} !~ #{type}=#{regex.inspect}"
+                    "--#{key}=#{string} !~ #{type}=#{regex.inspect}"
             end
           end
         else
@@ -78,38 +86,41 @@ module HelpParser
 
     def pad
       # Synonyms and defaults:
-      @specs.each do |section,options|
-        next if RESERVED.any?{section==_1}
+      @specs.each do |section, options|
+        next if RESERVED.any? { section == it }
+
         options.each do |words|
-          next unless words.size>1
-          first,second,default = words[0],words[1],words[2]
-          if first[0]=='-'
-            if second[0]=='-'
-              i = second.index('=') || 0
-              short,long = first[1],second[2..(i-1)]
-              if @hash.key?(short)
-                if @hash.key?(long)
-                  raise UsageError, MSG[REDUNDANT, short, long]
-                end
-                @hash[long] = default.nil? ? true : default
-              elsif (value=@hash[long])
-                @hash[short] = true
-                if value==true && !default.nil?
-                  @hash.delete(long) # ArgvHash reset
-                  @hash[long]=default
-                end
-              end
-            else
-              i = first.index('=') || 0
-              long,default = first[2..(i-1)],second
-              value = @hash[long]
-              if value==true
+          next unless words.size > 1
+
+          first = words[0]
+          second = words[1]
+          default = words[2]
+          raise SoftwareError, MSG[UNEXPECTED, words] unless first[0] == '-'
+
+          if second[0] == '-'
+            i = second.index('=') || 0
+            short = first[1]
+            long = second[2..(i - 1)]
+            if @hash.key?(short)
+              raise UsageError, MSG[REDUNDANT, short, long] if @hash.key?(long)
+
+              @hash[long] = default.nil? || default
+            elsif (value = @hash[long])
+              @hash[short] = true
+              if value == true && !default.nil?
                 @hash.delete(long) # ArgvHash reset
                 @hash[long] = default
               end
             end
           else
-            raise SoftwareError, MSG[UNEXPECTED, words]
+            i = first.index('=') || 0
+            long = first[2..(i - 1)]
+            default = second
+            value = @hash[long]
+            if value == true
+              @hash.delete(long) # ArgvHash reset
+              @hash[long] = default
+            end
           end
         end
       end
@@ -125,39 +136,48 @@ module HelpParser
             # OK, NEVERMIND!
           end
           next
-        elsif (m=FLAG_GROUP.match token)
-          group,plus = m[:k],m[:p]
+        elsif (m = FLAG_GROUP.match token)
+          group = m[:k]
+          plus = m[:p]
           key = keys[i]
           raise NoMatch unless key.is_a? String
-          list = @specs[group].flatten.select{|f|f[0]=='-'}.map{|f| F2K[f]}
+
+          list = @specs[group].flatten.select do |f|
+            f[0] == '-'
+          end.map { |f| F2K[f] }
           raise NoMatch unless list.include?(key)
+
           unless plus.nil?
             loop do
-              key = keys[i+1]
+              key = keys[i + 1]
               break unless key.is_a?(String) && list.include?(key)
-              i+=1
+
+              i += 1
             end
           end
-        elsif (m=VARIABLE.match(token))
+        elsif (m = VARIABLE.match(token))
           key = keys[i]
           raise NoMatch unless key.is_a?(Integer)
-          variable,plus = m[:k],m[:p]
+
+          variable = m[:k]
+          plus = m[:p]
           if plus.nil?
             @cache[variable] = @hash[key]
           else
             strings = []
             strings.push @hash[key]
             loop do
-              key = keys[i+1]
+              key = keys[i + 1]
               break unless key.is_a?(Integer)
+
               strings.push @hash[key]
-              i+=1
+              i += 1
             end
             @cache[variable] = strings
           end
         else # literal
           key = keys[i]
-          raise NoMatch if key.nil? || @hash[key]!=token
+          raise NoMatch if key.nil? || @hash[key] != token
         end
         i += 1
       end

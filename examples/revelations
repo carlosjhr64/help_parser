@@ -68,8 +68,10 @@ OPTIONS = HelpParser[VERSION, <<~HELP]
 HELP
 
 # Tell HelpParser how to remap the string values:
-HelpParser.integer(:stop, :start) # HelpParser.map(:stop, :start, map: :to_i)
-HelpParser.float(:args)           # HelpParser.map(:args, map: :to_f)
+# HelpParser.map(:stop, :start, map: :to_i)
+HelpParser.integer(:stop, :start)
+# HelpParser.map(:args, map: :to_f)
+HelpParser.float(:args)
 # Also available: HelpParser.rational(*name) = HelpParser.map(*names, map: to_r)
 
 # Tell HelpParser how to split the string values:
@@ -77,7 +79,8 @@ HelpParser.split(:numbers, sep: ',', map: :to_i)
 # Also available: HelpParser.csv(*name) = HelpParser.split(*names)
 
 # If one runs `revelations 1,2,3 4,5,6`, then:
-OPTIONS.numbers #=> [[1, 2, 3], [4, 5, 6]]
+OPTIONS.numbers
+#=> [[1, 2, 3], [4, 5, 6]]
 # And everything else is unset:
 OPTIONS.stop #=> nil
 

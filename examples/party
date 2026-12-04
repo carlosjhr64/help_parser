@@ -60,7 +60,8 @@ HelpParser.float(:arg)   # for options.arg : Float | Nil
 ##   party --age --date=2020-09-07 touch that
 OPTIONS.age                  #=> 80
 OPTIONS.age.class            #=> Integer
-OPTIONS.args                 #=> ["touch", "that"]
+OPTIONS.args
+#=> ["touch", "that"]
 OPTIONS.args.class           #=> Array
 OPTIONS.arg.class            #=> NilClass
 OPTIONS.arg?.class           #=> FalseClass

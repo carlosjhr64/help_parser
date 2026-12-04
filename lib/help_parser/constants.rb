@@ -1,7 +1,10 @@
+# frozen_string_literal: true
+
 module HelpParser
-  VSN = %w[v version]
-  HLP = %w[h help]
-  VRBS,DBG = 'verbose','debug'
+  VSN = %w[v version].freeze
+  HLP = %w[h help].freeze
+  VRBS = 'verbose'
+  DBG = 'debug'
 
   # reserved name
   USAGE = 'usage'
@@ -9,8 +12,8 @@ module HelpParser
   EXCLUSIVE = 'exclusive'
   INCLUSIVE = 'inclusive'
   CONDITIONAL = 'conditional'
-  FLAG_CLUMPS = [EXCLUSIVE,INCLUSIVE,CONDITIONAL]
-  RESERVED = [USAGE,TYPES,EXCLUSIVE,INCLUSIVE,CONDITIONAL]
+  FLAG_CLUMPS = [EXCLUSIVE, INCLUSIVE, CONDITIONAL].freeze
+  RESERVED = [USAGE, TYPES, EXCLUSIVE, INCLUSIVE, CONDITIONAL].freeze
 
   # sections
   SECTION_NAME = /^(?<name>[A-Z]\w+):$/
@@ -31,7 +34,7 @@ module HelpParser
     /^-(?<s>\w),?\s+--(?<k>\w+)(=(?<t>[A-Z]+))?,?\s+(?<d>\S*)$/
 
   # spec W+ /~/
-  TYPE_DEF = /^(?<t>[A-Z]+),?\s+\/(?<r>\S+)\/$/
+  TYPE_DEF = %r{^(?<t>[A-Z]+),?\s+/(?<r>\S+)/$}
 
   # spec w+( w+)+
   X_DEF = /^\w+( +\w+)+$/ # for both exclusive and inclusive specs
@@ -80,9 +83,9 @@ module HelpParser
   EXTRANEOUS_SPACES   = 'Extraneous spaces in help.'
 
   # lambda utilities
-  MSG = ->(msg,*keys){"#{msg}:  #{keys.join(' ')}"}
-  F2K = ->(f){f[1]=='-' ? f[2..((f.index('=')||0)-1)] : f[1]}
-  REDTTY = lambda do |msg,out=$stderr|
-    out.tty? ? out.puts("\033[0;31m#{msg}\033[0m"): out.puts(msg)
+  MSG = ->(msg, *keys) { "#{msg}:  #{keys.join(' ')}" }
+  F2K = ->(f) { f[1] == '-' ? f[2..((f.index('=') || 0) - 1)] : f[1] }
+  REDTTY = lambda do |msg, out = $stderr|
+    out.tty? ? out.puts("\033[0;31m#{msg}\033[0m") : out.puts(msg)
   end
 end

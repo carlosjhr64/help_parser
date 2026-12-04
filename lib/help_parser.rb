@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require_relative 'help_parser/constants'
 require_relative 'help_parser/exceptions'
 require_relative 'help_parser/aliases'
@@ -16,7 +18,8 @@ module HelpParser
   def self.[](
     version = nil,
     help    = nil,
-    argv    = [File.basename($0)]+ARGV)
+    argv    = [File.basename($PROGRAM_NAME)] + ARGV
+  )
     Options.new(version, help, argv)
   rescue HelpParserException => e
     e.exit
