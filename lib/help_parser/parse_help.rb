@@ -3,6 +3,8 @@
 module HelpParser
   # Parses a help text string into a section-keyed NoDupHash of specs.
   class ParseHelp
+    USAGE_SCAN = /\[|\]|[^ \[\]]+/
+
     attr_reader :specs
 
     def initialize(help)
@@ -47,8 +49,20 @@ module HelpParser
 
     def add_spec(spec)
       entry =
-        @section == USAGE ? HelpParser.parseu(spec.chars) : spec.split(CSV)
+        @section == USAGE ? parse_usage(spec.scan(USAGE_SCAN)) : spec.split(CSV)
       @specs[@section].push(entry)
+    end
+
+    def parse_usage(tokens)
+      result = []
+      while (token = tokens.shift)
+        result.push(case token
+                    when ']' then return result
+                    when '[' then parse_usage(tokens)
+                    else token
+                    end)
+      end
+      result
     end
   end
 end

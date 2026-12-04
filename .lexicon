@@ -83,6 +83,7 @@ UNRECOGNIZED_TYPE
 UNRECOGNIZED_X
 UNSEEN_FLAG
 USAGE
+USAGE_SCAN
 USAGE_TOKENS
 UsageCheck
 UsageError
@@ -220,7 +221,7 @@ parse_flag
 parse_indented
 parse_long
 parse_short
-parseu
+parse_usage
 pattern
 plus
 positive
@@ -242,6 +243,7 @@ replace
 require
 require_relative
 respond_to_missing
+result
 rindex
 scan
 second
