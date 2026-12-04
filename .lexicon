@@ -52,6 +52,7 @@ NO_MATCH
 NoDupHash
 NoMatch
 Options
+ParseArgv
 REDTTY
 REDUNDANT
 RESERVED
@@ -61,6 +62,7 @@ SECTION_NAME
 SHORT
 SHORT_LONG
 SHORT_LONG_DEFAULT
+STOP_FLAGS
 SoftwareError
 StandardError
 String
@@ -88,8 +90,10 @@ X_DEF
 _
 _init
 a
+add_positional
 all
 any
+arg
 args
 argv
 autoload
@@ -101,6 +105,7 @@ bool
 c
 cache
 call
+char
 chars
 chomp
 clear
@@ -119,6 +124,7 @@ dict
 downcase
 e
 each
+each_char
 each_line
 each_with_index
 empty
@@ -138,7 +144,6 @@ group
 handle_argf
 hash
 help
-hsh
 i
 include
 include_all
@@ -173,7 +178,6 @@ message
 method
 method_missing
 msg
-n
 name
 names
 negative
@@ -185,12 +189,16 @@ out
 p
 pad
 pair
-parsea
+parse
+parse_flag
+parse_long
+parse_short
 parseh
 parseu
 pattern
 plus
 positive
+private
 push
 puts
 raise
@@ -202,7 +210,6 @@ require
 require_relative
 respond_to_missing
 rindex
-s
 scan
 second
 section
@@ -217,6 +224,7 @@ spec
 specs
 specs_usage
 split
+start_with
 string
 strings
 strip

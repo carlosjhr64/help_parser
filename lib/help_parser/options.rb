@@ -8,7 +8,7 @@ module HelpParser
     # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
     # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
     def initialize(version, help, argv)
-      @hash = HelpParser.parsea(argv)
+      @hash = ParseArgv.new(argv).to_h
       if version && VSN.any? { @hash.key? it }
         # -v or --version
         raise VersionException, String(version)

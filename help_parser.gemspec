@@ -1,7 +1,7 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'help_parser'
-  s.version  = '9.0.261204'
+  s.version  = '10.0.261204'
   s.homepage = 'https://github.com/carlosjhr64/help_parser'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
@@ -26,7 +26,7 @@ Gem::Specification.new do |s|
     lib/help_parser/k2t2r.rb
     lib/help_parser/macros.rb
     lib/help_parser/options.rb
-    lib/help_parser/parsea.rb
+    lib/help_parser/parse_argv.rb
     lib/help_parser/parseh.rb
     lib/help_parser/parseu.rb
     lib/help_parser/validate.rb

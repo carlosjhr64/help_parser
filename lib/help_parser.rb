@@ -3,7 +3,7 @@
 require_relative 'help_parser/constants'
 require_relative 'help_parser/exceptions'
 require_relative 'help_parser/aliases'
-require_relative 'help_parser/parsea'
+require_relative 'help_parser/parse_argv'
 require_relative 'help_parser/parseu'
 require_relative 'help_parser/parseh'
 require_relative 'help_parser/k2t2r'
@@ -13,7 +13,7 @@ require_relative 'help_parser/macros'
 
 # :reek:IrresponsibleModule
 module HelpParser
-  VERSION = '9.0.261204'
+  VERSION = '10.0.261204'
   autoload :Validate, 'help_parser/validate'
 
   # :reek:UncommunicativeVariableName
