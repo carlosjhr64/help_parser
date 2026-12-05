@@ -1,230 +1,230 @@
 # frozen_string_literal: true
 
+# Options parsing based on your help text.
 module HelpParser
-  # :reek:IrresponsibleModule
-  # rubocop:disable-next Metrics/ClassLength
+  # Matches usage, pads synonyms/defaults, checks types, and prepares ARGF.
   class Completion
-    # :reek:UncommunicativeVariableName
+    def initialize(hash, specs)
+      @hash = hash
+      @specs = specs
+      Matcher.new(@hash, @specs).call if @specs.key?(USAGE)
+      Padder.new(@hash, @specs).call
+      TypeChecker.new(@hash, @specs).call if @specs.key?(TYPES)
+    end
+  end
+
+  # Matches parsed argv keys against usage specs or diagnoses mismatches.
+  # rubocop:disable-next Style/ClassAndModuleChildren
+  class Completion::Matcher
     def initialize(hash, specs)
       @hash = hash
       @specs = specs
       @cache = NoDupHash.new
-      usage or diagnose if @specs.key?(USAGE)
-      pad
-      return unless @specs.key?(TYPES)
-
-      k2t = types
-      handle_argf(k2t) if k2t.detect { |_, v| v == 'ARGF' }
+      @index = 0
     end
 
-    # Prepare ARGV for ARGF.
-    # :reek:TooManyStatements
-    # :reek:UncommunicativeVariableName
-    def handle_argf(k2t)
-      files = @hash.select { |k, _| k2t[k] == 'ARGF' }.map { |_, v| v }.flatten
-      e = files.reject { File.exist? it }.join(', ')
-      raise UsageError, MSG[NOT_EXIST, e] unless e.empty?
+    def call
+      return if @specs[USAGE].any? { try_usage(it) }
 
-      ARGV.replace files
+      diagnose
     end
 
-    # Which usage does the user's command options match?
-    # :reek:NestedIterators
-    # :reek:TooManyStatements
-    # :reek:UncommunicativeVariableName
-    # rubocop:disable-next Metrics/MethodLength, Naming/PredicateMethod
-    def usage
-      @specs[USAGE].each do |cmd|
-        i = matches(cmd)
-        raise NoMatch unless @hash.size == i
+    private
 
-        @cache.each { |k, v| @hash[k] = v } # Variables
-        return true # Good! Found matching usage.
-      rescue NoMatch
-        next
-      ensure
-        @cache.clear
-      end
-      false # Bad! Did not match any of the expected usage.
+    def all_defined_flags
+      @specs.except(*RESERVED).values.flatten
+            .select { it.start_with?('-') }.map { F2K[it] }
     end
 
-    # Diagnose user's usage.
-    # :reek:NestedIterators
-    # :reek:TooManyStatements
-    # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
     def diagnose
-      dict = {}
-      @specs.each do |section, list|
-        next if RESERVED.include? section
-
-        list.flatten.select { it[0] == '-' }.each do |key_type|
-          key_type.scan(/\w+/) do |key|
-            dict[key] = true
-            break
-          end
-        end
-      end
-      typos = @hash.keys.select { it.is_a?(String) && !dict[it] }
+      defined = all_defined_flags
+      typos = @hash.keys.select { it.is_a?(String) && !defined.include?(it) }
       raise UsageError, MSG[UNRECOGNIZED, typos] unless typos.empty?
 
       raise UsageError, MATCH_USAGE
     end
 
-    # :reek:DuplicateMethodCall
-    # :reek:NestedIterators
-    # :reek:TooManyStatements
-    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
-    # rubocop:disable Metrics/MethodLength
-    def types
-      t2r = HelpParser.t2r(@specs)
-      k2t = HelpParser.k2t(@specs)
-      @hash.each do |key, value|
-        next unless key.is_a?(String) && (type = k2t[key])
-
-        regex = t2r[type]
-        case value
-        when String
-          unless value =~ regex
-            raise UsageError, "--#{key}=#{value} !~ #{type}=#{regex.inspect}"
-          end
-        when Array
-          value.each do |string|
-            unless string =~ regex
-              raise UsageError,
-                    "--#{key}=#{string} !~ #{type}=#{regex.inspect}"
-            end
-          end
-        else
-          raise UsageError, "--#{key} !~ #{type}=#{regex.inspect}"
-        end
-      end
-      k2t
+    def commit_cache
+      @cache.each { |key, val| @hash[key] = val }
     end
-    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
-    # rubocop:enable Metrics/MethodLength
 
-    # :reek:DuplicateMethodCall
-    # :reek:NestedIterators
-    # :reek:NilCheck
-    # :reek:TooManyStatements
-    # :reek:UncommunicativeVariableName
-    # rubocop:disable Metrics/AbcSize, Metrics/BlockLength
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
-    # rubocop:disable Metrics/PerceivedComplexity
-    def pad
-      # Synonyms and defaults:
-      @specs.each do |section, options|
-        next if RESERVED.any? { section == it }
+    def try_usage(cmd)
+      @index = 0
+      match_tokens(cmd)
+      raise NoMatch unless @hash.size == @index
 
-        options.each do |words|
-          next unless words.size > 1
-
-          first = words[0]
-          second = words[1]
-          default = words[2]
-          raise SoftwareError, MSG[UNEXPECTED, words] unless first[0] == '-'
-
-          if second[0] == '-'
-            i = second.index('=') || 0
-            short = first[1]
-            long = second[2..(i - 1)]
-            if @hash.key?(short)
-              raise UsageError, MSG[REDUNDANT, short, long] if @hash.key?(long)
-
-              @hash[long] = default.nil? || default
-            elsif (value = @hash[long])
-              @hash[short] = true
-              if value == true && !default.nil?
-                @hash.delete(long) # ArgvHash reset
-                @hash[long] = default
-              end
-            end
-          else
-            i = first.index('=') || 0
-            long = first[2..(i - 1)]
-            default = second
-            value = @hash[long]
-            if value == true
-              @hash.delete(long) # ArgvHash reset
-              @hash[long] = default
-            end
-          end
-        end
-      end
+      commit_cache
+    rescue NoMatch
+      false
+    ensure
+      @cache.clear
     end
-    # rubocop:enable Metrics/AbcSize, Metrics/BlockLength
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength
-    # rubocop:enable Metrics/PerceivedComplexity
 
-    # :reek:DuplicateMethodCall
-    # :reek:NestedIterators
-    # :reek:NilCheck
-    # :reek:TooManyStatements
-    # :reek:UncommunicativeParameterName
-    # :reek:UncommunicativeVariableName
-    # rubocop:disable Metrics/AbcSize, Metrics/BlockLength
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength
-    # rubocop:disable Metrics/PerceivedComplexity, Naming/MethodParameterName
-    def matches(cmd, i = 0)
-      keys = @hash.keys
+    def match_optional(subcmd)
+      saved = @index
+      match_tokens(subcmd)
+    rescue NoMatch
+      @index = saved
+    end
+
+    def match_tokens(cmd)
       cmd.each do |token|
         if token.is_a?(Array)
-          begin
-            i = matches(token, i)
-          rescue NoMatch
-            # OK, NEVERMIND!
-          end
-          next
-        elsif (m = FLAG_GROUP.match token)
-          group = m[:k]
-          plus = m[:p]
-          key = keys[i]
-          raise NoMatch unless key.is_a? String
-
-          # rubocop:disable-next Style/MultilineBlockChain
-          list = @specs[group].flatten.select do |f|
-            f[0] == '-'
-          end.map { |f| F2K[f] }
-          raise NoMatch unless list.include?(key)
-
-          unless plus.nil?
-            loop do
-              key = keys[i + 1]
-              break unless key.is_a?(String) && list.include?(key)
-
-              i += 1
-            end
-          end
-        elsif (m = VARIABLE.match(token))
-          key = keys[i]
-          raise NoMatch unless key.is_a?(Integer)
-
-          variable = m[:k]
-          plus = m[:p]
-          if plus.nil?
-            @cache[variable] = @hash[key]
-          else
-            strings = []
-            strings.push @hash[key]
-            loop do
-              key = keys[i + 1]
-              break unless key.is_a?(Integer)
-
-              strings.push @hash[key]
-              i += 1
-            end
-            @cache[variable] = strings
-          end
-        else # literal
-          key = keys[i]
-          raise NoMatch if key.nil? || @hash[key] != token
+          match_optional(token)
+        else
+          match_token(token)
+          @index += 1
         end
-        i += 1
       end
-      i
     end
-    # rubocop:enable Metrics/AbcSize, Metrics/BlockLength
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength
-    # rubocop:enable Metrics/PerceivedComplexity, Naming/MethodParameterName
+
+    def section_flags(group)
+      @specs[group].flatten.select { it.start_with?('-') }.map { F2K[it] }
+    end
+
+    def match_token(token)
+      if (match = FLAG_GROUP.match(token))
+        match_flag_group(match)
+      elsif (match = VARIABLE.match(token))
+        match_variable(match)
+      else
+        key = key_at
+        raise NoMatch unless key && @hash[key] == token
+      end
+    end
+
+    def match_flag_group(match)
+      list = section_flags(match[:k])
+      key = key_at
+      raise NoMatch unless key.is_a?(String) && list.include?(key)
+
+      advance_flags(list) if match[:p]
+    end
+
+    def key_at(offset = 0)
+      @hash.keys[@index + offset]
+    end
+
+    def match_variable(match)
+      key = key_at
+      raise NoMatch unless key.is_a?(Integer)
+
+      @cache[match[:k]] = match[:p] ? collect_args(key) : @hash[key]
+    end
+
+    def advance_flags(list)
+      while (nxt = key_at(1)).is_a?(String) && list.include?(nxt)
+        @index += 1
+      end
+    end
+
+    def collect_args(first_key)
+      strings = [@hash[first_key]]
+      while (nxt = key_at(1)).is_a?(Integer)
+        strings.push(@hash[nxt])
+        @index += 1
+      end
+      strings
+    end
   end
+  Completion.private_constant :Matcher
+
+  # Pads short/long flag synonyms and applies default values.
+  # rubocop:disable-next Style/ClassAndModuleChildren
+  class Completion::Padder
+    def initialize(hash, specs)
+      @hash = hash
+      @specs = specs
+    end
+
+    def call
+      @specs.except(*RESERVED).each_value do |options|
+        options.each { pad_option(it) if it.size > 1 }
+      end
+    end
+
+    private
+
+    def pad_option(words)
+      first, second, default = words
+      raise SoftwareError, MSG[UNEXPECTED, words] unless first.start_with?('-')
+
+      if second.start_with?('-')
+        pad_pair(first[1], F2K[second], default)
+      else
+        apply_default(F2K[first], second)
+      end
+    end
+
+    def apply_default(long, default)
+      return unless @hash[long] == true
+
+      @hash.delete(long)
+      @hash[long] = default
+    end
+
+    def pad_pair(short, long, default)
+      if @hash.key?(short)
+        raise UsageError, MSG[REDUNDANT, short, long] if @hash.key?(long)
+
+        @hash[long] = default || true
+      elsif @hash[long]
+        @hash[short] = true
+        apply_default(long, default) if default
+      end
+    end
+  end
+  Completion.private_constant :Padder
+
+  # Validates typed option values against regexes and prepares ARGV for ARGF.
+  # rubocop:disable-next Style/ClassAndModuleChildren
+  class Completion::TypeChecker
+    def initialize(hash, specs)
+      @hash = hash
+      @t2r = HelpParser.t2r(specs)
+      @k2t = HelpParser.k2t(specs)
+    end
+
+    def call
+      @hash.each do |key, value|
+        check_value(key, value) if key.is_a?(String) && @k2t.key?(key)
+      end
+      handle_argf if @k2t.value?('ARGF')
+    end
+
+    private
+
+    def check_value(key, value)
+      case value
+      when String then check_match(key, value)
+      when Array then value.each { check_match(key, it) }
+      else raise UsageError, type_error(key)
+      end
+    end
+
+    def check_match(key, string)
+      return if @t2r[@k2t[key]].match?(string)
+
+      raise UsageError, type_error(key, string)
+    end
+
+    def type_error(key, string = nil)
+      type = @k2t[key]
+      label = string ? "--#{key}=#{string}" : "--#{key}"
+      "#{label} !~ #{type}=#{@t2r[type].inspect}"
+    end
+
+    def handle_argf
+      files = argf_files
+      missing = files.reject { File.exist?(it) }.join(', ')
+      raise UsageError, MSG[NOT_EXIST, missing] unless missing.empty?
+
+      ARGV.replace(files)
+    end
+
+    def argf_files
+      @hash.filter_map { |key, val| val if @k2t[key] == 'ARGF' }.flatten
+    end
+  end
+  Completion.private_constant :TypeChecker
 end
