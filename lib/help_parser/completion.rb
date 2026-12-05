@@ -181,8 +181,9 @@ module HelpParser
   class Completion::TypeChecker
     def initialize(hash, specs)
       @hash = hash
-      @t2r = HelpParser.t2r(specs)
-      @k2t = HelpParser.k2t(specs)
+      types = TypeMap.new(specs)
+      @t2r = types.regexes
+      @k2t = types.key_types
     end
 
     def call

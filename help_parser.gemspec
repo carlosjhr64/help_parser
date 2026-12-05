@@ -23,11 +23,11 @@ Gem::Specification.new do |s|
     lib/help_parser/completion.rb
     lib/help_parser/constants.rb
     lib/help_parser/exceptions.rb
-    lib/help_parser/k2t2r.rb
     lib/help_parser/macros.rb
     lib/help_parser/options.rb
     lib/help_parser/parse_argv.rb
     lib/help_parser/parse_help.rb
+    lib/help_parser/type_map.rb
     lib/help_parser/validate.rb
   ]
   

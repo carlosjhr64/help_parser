@@ -11,7 +11,7 @@ module HelpParser
     def initialize(help)
       super
       UsageCheck.new(specs).call
-      TypeCheck.new(specs).call
+      TypeCheck.new(specs).call if specs.key?(TYPES)
     end
 
     private
@@ -177,12 +177,10 @@ module HelpParser
   class Validate::TypeCheck
     def initialize(specs)
       @specs = specs
-      @t2r = HelpParser.t2r(specs)
+      @types = TypeMap.new(specs)
     end
 
     def call
-      return unless @t2r
-
       check_coverage
       check_defaults
     end
@@ -190,8 +188,8 @@ module HelpParser
     private
 
     def check_coverage
-      used = HelpParser.k2t(@specs).values.uniq.sort
-      defined = @t2r.keys.sort
+      used = @types.key_types.values.uniq.sort
+      defined = @types.regexes.keys.sort
       return if used == defined
 
       diff = (used | defined) - (used & defined)
@@ -208,7 +206,7 @@ module HelpParser
       long, type = spec.split('=', 2)
       return if default.start_with?('-') || !type
 
-      regex = @t2r[type]
+      regex = @types.regexes[type]
       return if regex.match?(default)
 
       raise HelpError, MSG[BAD_DEFAULT, long[2..], default, type, regex.inspect]

@@ -75,6 +75,7 @@ TYPES
 TYPE_DEF
 TypeCheck
 TypeChecker
+TypeMap
 UNBALANCED
 UNCOMPLETED_TYPES
 UNDEFINED_SECTION
@@ -116,6 +117,8 @@ autoload
 balanced
 basename
 block
+build_key_types
+build_regexes
 c
 cache
 call
@@ -140,6 +143,7 @@ code
 collect_args
 comment
 commit_cache
+compile_regex
 conditional
 count
 csv
@@ -158,12 +162,14 @@ each_char
 each_line
 each_value
 each_with_index
+each_with_object
 empty
 entries
 entry
 except
 exclusive
 exist
+existing
 exit
 f
 fetch
@@ -200,6 +206,7 @@ k
 k2t
 key
 key_at
+key_types
 keys
 label
 lambda
@@ -234,7 +241,6 @@ out
 p
 pad_option
 pad_pair
-pair
 parse
 parse_flag
 parse_indented
@@ -253,10 +259,12 @@ raise
 rational
 record_clump
 record_group
+record_key_type
 record_usage_token
 record_variable
 reduce
 regex
+regexes
 reject
 replace
 require
@@ -301,6 +309,7 @@ try_usage
 tty
 type
 type_error
+typed_tokens
 types
 typos
 uniq
