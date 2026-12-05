@@ -3,10 +3,6 @@
 module HelpParser
   # :reek:IrresponsibleModule
   class Options
-    include Enumerable
-
-    def each(&) = @hash.each(&)
-
     # :reek:DuplicateMethodCall
     # :reek:UncommunicativeVariableName
     # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
@@ -54,14 +50,17 @@ module HelpParser
     # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
     # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
 
-    def store(key, value)
-      @hash.store(key, value)
-    end
+    def to_h = @hash
 
     # :reek:UncommunicativeParameterName
     # rubocop:disable Naming/MethodParameterName
     def [](k)
       @hash[k]
+    end
+
+    # :reek:UncommunicativeParameterName
+    def []=(k, v)
+      @hash[k] = v
     end
 
     # :reek:BooleanParameter

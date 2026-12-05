@@ -9,6 +9,8 @@ module HelpParser
 
       super
     end
+
+    def to_h = to_a.to_h
   end
 
   # Hash that raises UsageError on duplicate key assignment.
@@ -19,5 +21,7 @@ module HelpParser
 
       super
     end
+
+    def to_h = to_a.to_h
   end
 end

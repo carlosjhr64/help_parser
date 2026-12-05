@@ -20,7 +20,6 @@ EXTRANEOUS_SPACES
 EX_CONFIG
 EX_SOFTWARE
 EX_USAGE
-Enumerable
 F2K
 FLAG
 FLAG_CLUMPS
@@ -291,7 +290,6 @@ specs
 split
 start_with
 stop
-store
 string
 strings
 strip
@@ -299,6 +297,7 @@ stripped
 subcmd
 t
 t2r
+to_a
 to_f
 to_h
 to_i

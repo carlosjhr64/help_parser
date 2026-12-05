@@ -5,7 +5,7 @@ module HelpParser
   class ParseArgv
     STOP_FLAGS = %w[- --].freeze
 
-    def to_h = @hash
+    def to_h = @hash.to_h
 
     def initialize(argv)
       @hash = ArgvHash.new
