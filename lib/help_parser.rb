@@ -12,7 +12,7 @@ require_relative 'help_parser/macros'
 
 # :reek:IrresponsibleModule
 module HelpParser
-  VERSION = '10.0.261204'
+  VERSION = '10.0.261205'
   autoload :Validate, 'help_parser/validate'
 
   # :reek:UncommunicativeVariableName

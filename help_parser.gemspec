@@ -1,11 +1,11 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'help_parser'
-  s.version  = '10.0.261204'
+  s.version  = '10.0.261205'
   s.homepage = 'https://github.com/carlosjhr64/help_parser'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2024-09-26'
+  s.date     = '2026-12-05'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
@@ -17,7 +17,11 @@ Gem::Specification.new do |s|
   ## FILES ##
   s.require_paths = ['lib']
   s.files = %w[
+    .version
+    CREDITS.md
     README.md
+    bin/help_parser
+    dependencies.txt
     lib/help_parser.rb
     lib/help_parser/aliases.rb
     lib/help_parser/completion.rb
@@ -29,14 +33,10 @@ Gem::Specification.new do |s|
     lib/help_parser/parse_help.rb
     lib/help_parser/type_map.rb
     lib/help_parser/validate.rb
+    man/help_parser.md
+    pkg/README.md
   ]
-  
+  s.executables << 'help_parser'
   ## REQUIREMENTS ##
-  s.add_development_dependency 'colorize', '~> 1.1', '>= 1.1.0'
-  s.add_development_dependency 'cucumber', '~> 9.2', '>= 9.2.0'
-  s.add_development_dependency 'parser', '~> 3.3', '>= 3.3.5'
-  s.add_development_dependency 'rubocop', '~> 1.66', '>= 1.66.1'
-  s.add_development_dependency 'test-unit', '~> 3.6', '>= 3.6.2'
-  s.requirements << 'git: 2.30'
-  s.requirements << 'ruby: 3.3'
+  s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end
