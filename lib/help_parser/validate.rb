@@ -6,7 +6,7 @@ module HelpParser
   class Validate < ParseHelp
     BRACKET_DELTA = { '[' => 1, ']' => -1 }.freeze
     OPTION_SPECS = [SHORT, LONG, SHORT_LONG, SHORT_LONG_DEFAULT].freeze
-    USAGE_TOKENS = [FLAG, LITERAL, VARIABLE, FLAG_GROUP].freeze
+    USAGE_TOKENS = [LITERAL, VARIABLE, FLAG_GROUP].freeze
 
     def initialize(help)
       super

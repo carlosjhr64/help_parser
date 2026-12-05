@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/help_parser'
+
+HELP = <<~HELP
+  Usage:
+    usage_flag [:options+]
+    usage_flag --foo <abc>
+    usage_flag -f <xyz>
+  Options:
+    -f --foo
+HELP
+
+VERSION = '1.0.0'
+
+OPTIONS = HelpParser[VERSION, HELP]
+p OPTIONS.to_h
