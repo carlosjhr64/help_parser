@@ -1,43 +1,29 @@
 # frozen_string_literal: true
 
-# :reek:IrresponsibleModule
+# Option value conversion macros for HelpParser::Options.
 module HelpParser
-  # :reek:UncommunicativeVariableName
-  # rubocop:disable-next Metrics/MethodLength
+  def self.integer(*names) = map(*names, map: :to_i)
+
   def self.map(*names, map:)
+    define_converter(names, &map)
+  end
+
+  def self.float(*names)    = map(*names, map: :to_f)
+  def self.rational(*names) = map(*names, map: :to_r)
+
+  def self.define_converter(names, &convert)
     names.each do |name|
-      Options.instance_eval do
-        define_method(name) do
-          v = @hash[name.to_s] and (if v.is_a?(Array)
-                                      v.map(&map)
-                                    else
-                                      v.method(map).call
-                                    end)
-        end
+      Options.define_method(name) do
+        value = @hash[name.to_s]
+        value.is_a?(Array) ? value.map(&convert) : value && convert.call(value)
       end
     end
   end
+  private_class_method :define_converter
 
-  def self.integer(*names)  = HelpParser.map(*names, map: :to_i)
-  def self.float(*names)    = HelpParser.map(*names, map: :to_f)
-  def self.rational(*names) = HelpParser.map(*names, map: :to_r)
-
-  # :reek:TooManyStatements
-  # :reek:UncommunicativeVariableName
-  # rubocop:disable-next Metrics/MethodLength
   def self.split(*names, sep:, map:)
-    names.each do |name|
-      Options.instance_eval do
-        define_method(name) do
-          v = @hash[name.to_s] and (if v.is_a?(Array)
-                                      v.map { it.split(sep).map(&map) }
-                                    else
-                                      v.split(sep).map(&map)
-                                    end)
-        end
-      end
-    end
+    define_converter(names) { it.split(sep).map(&map) }
   end
 
-  def self.csv(*names) = HelpParser.split(*names, sep: ',', map: :strip)
+  def self.csv(*names) = split(*names, sep: ',', map: :strip)
 end

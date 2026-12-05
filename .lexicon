@@ -151,9 +151,11 @@ collect_args
 comment
 commit_cache
 compile_regex
+convert
 count
 csv
 default
+define_converter
 define_method
 defined
 defined_flags
@@ -199,7 +201,6 @@ include_all
 index
 initialize
 inspect
-instance_eval
 integer
 is_a
 it
@@ -228,7 +229,6 @@ match_tokens
 match_usage_token
 match_variable
 message
-method
 method_missing
 missing
 msg
@@ -253,6 +253,7 @@ pattern
 plus
 positive
 private
+private_class_method
 private_constant
 process_line
 push
@@ -317,7 +318,6 @@ types
 typos
 uniq
 used
-v
 val
 validate_clump
 validate_clump_entry
