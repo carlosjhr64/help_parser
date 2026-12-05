@@ -1,25 +1,21 @@
 # frozen_string_literal: true
 
 module HelpParser
-  # :reek:IrresponsibleModule
+  # Hash that raises HelpError on duplicate key assignment.
   # :reek:SubclassedFromCoreClass
   class NoDupHash < Hash
-    # :reek:UncommunicativeParameterName
-    # rubocop:disable-next Naming/MethodParameterName
-    def []=(k, v)
-      raise HelpError, MSG[DUP_KEY, k] if key?(k)
+    def []=(key, value)
+      raise HelpError, MSG[DUP_KEY, key] if key?(key)
 
       super
     end
   end
 
-  # :reek:IrresponsibleModule
+  # Hash that raises UsageError on duplicate key assignment.
   # :reek:SubclassedFromCoreClass
   class ArgvHash < Hash
-    # :reek:UncommunicativeParameterName
-    # rubocop:disable-next Naming/MethodParameterName
-    def []=(k, v)
-      raise UsageError, MSG[DUP_KEY, k] if key?(k)
+    def []=(key, value)
+      raise UsageError, MSG[DUP_KEY, key] if key?(key)
 
       super
     end
