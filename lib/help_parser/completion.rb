@@ -61,10 +61,12 @@ module HelpParser
     end
 
     def match_optional(subcmd)
-      saved = @index
+      saved_index = @index
+      saved_cache = @cache.dup
       match_tokens(subcmd)
     rescue NoMatch
-      @index = saved
+      @index = saved_index
+      @cache = saved_cache
     end
 
     def match_tokens(cmd)

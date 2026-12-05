@@ -158,6 +158,7 @@ depth
 diagnose
 diff
 downcase
+dup
 e
 each
 each_char
@@ -268,7 +269,8 @@ require_relative
 respond_to_missing
 result
 rindex
-saved
+saved_cache
+saved_index
 scan
 second
 section
