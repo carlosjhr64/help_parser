@@ -1,18 +1,9 @@
 # frozen_string_literal: true
 
 module HelpParser
-  # :reek:InstanceVariableAssumption
-  # :reek:IrresponsibleModule
+  # Base exception carrying an exit status and formatted output behavior.
   class HelpParserException < StandardError
-    def _init
-      @code = 1
-    end
-
-    # Must give message
-    def initialize(message)
-      _init
-      super
-    end
+    EXIT_CODE = 1
 
     def exit
       if @code.positive?
@@ -22,54 +13,46 @@ module HelpParser
       end
       Kernel.exit @code
     end
+
+    # Must give message.
+    def initialize(message)
+      @code = self.class::EXIT_CODE
+      super
+    end
   end
 
-  # :reek:IrresponsibleModule
+  # Raised when version output is requested.
   class VersionException < HelpParserException
-    def _init
-      @code = 0
-    end
+    EXIT_CODE = 0
   end
 
-  # :reek:IrresponsibleModule
+  # Raised when help output is requested.
   class HelpException < HelpParserException
-    def _init
-      @code = 0
-    end
+    EXIT_CODE = 0
   end
 
-  # :reek:IrresponsibleModule
+  # Raised on invalid command-line usage.
   class UsageError < HelpParserException
-    def _init
-      @code = EX_USAGE
-    end
+    EXIT_CODE = EX_USAGE
   end
 
-  # :reek:IrresponsibleModule
+  # Raised on internal errors that should not happen.
   class SoftwareError < HelpParserException
-    # Stuff that should not happen
-    def _init
-      @code = EX_SOFTWARE
-    end
+    EXIT_CODE = EX_SOFTWARE
   end
 
-  # :reek:IrresponsibleModule
+  # Raised internally to short-circuit failed usage matching.
   class NoMatch < HelpParserException
-    # used to short-circuit out
-    def _init
-      @code = EX_SOFTWARE
-    end
+    EXIT_CODE = EX_SOFTWARE
 
-    # Forces it's own message
+    # Forces its own message.
     def initialize
       super(NO_MATCH)
     end
   end
 
-  # :reek:IrresponsibleModule
+  # Raised on invalid help specification.
   class HelpError < HelpParserException
-    def _init
-      @code = EX_CONFIG
-    end
+    EXIT_CODE = EX_CONFIG
   end
 end

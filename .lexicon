@@ -16,6 +16,7 @@ DUP_WORD
 DUP_X
 EXCLUSIVE
 EXCLUSIVE_KEYS
+EXIT_CODE
 EXTRANEOUS_SPACES
 EX_CONFIG
 EX_SOFTWARE
@@ -100,7 +101,6 @@ VersionException
 X_DEF
 _
 _comment
-_init
 add_positional
 add_spec
 advance_flags
