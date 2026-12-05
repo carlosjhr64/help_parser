@@ -1,4 +1,4 @@
-# Help Parser IX: Revelations
+# Help Parser X: Judgment
 
 * [VERSION 10.0.261205](https://github.com/carlosjhr64/help_parser/releases)
 * [github](https://www.github.com/carlosjhr64/help_parser)
@@ -115,6 +115,7 @@ OPTIONS.stop #=> nil
 ```
 ## Features
 
+* Allows `OPTIONS[key]`, `OPTIONS[key]=value`, and `OPTIONS.to_h`
 * -h and --help simultaneously will check help string for errors
 * `ARGV` setup for `ARGF` when one of the "Types:" given is "ARGF"
 * `HelpParser::REDTTY[msg]` will red color output `msg` to `$stderr`.
