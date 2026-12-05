@@ -20,8 +20,6 @@ Gem::Specification.new do |s|
     .version
     CREDITS.md
     README.md
-    bin/help_parser
-    dependencies.txt
     lib/help_parser.rb
     lib/help_parser/aliases.rb
     lib/help_parser/completion.rb
@@ -33,11 +31,8 @@ Gem::Specification.new do |s|
     lib/help_parser/parse_help.rb
     lib/help_parser/type_map.rb
     lib/help_parser/validate.rb
-    man/help_parser.1
-    man/help_parser.md
     pkg/README.md
   ]
-  s.executables << 'help_parser'
   ## REQUIREMENTS ##
   s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end

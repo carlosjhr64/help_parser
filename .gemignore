@@ -1,10 +1,10 @@
 ^(
   (\.(?!version$)) | # Exclude all dot files except .version
-  (bin/bootstrap)  | # Executables not to be packaged
-  (bin/maint)      |
+  (bin/)           | # Executables not to be packaged
   (examples/)      | # Exclude Git page demos:
   (img/)           |
-  (\w+\.gemspec)   | # Exclude development and repo maintance files:
+  (\w+\.gemspec)   | # Exclude development and repo maintenance files:
+  (dependencies\.) |
   (Gemfile)        |
   (History\.)      |
   (sig/)           |
