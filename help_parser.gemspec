@@ -33,6 +33,7 @@ Gem::Specification.new do |s|
     lib/help_parser/parse_help.rb
     lib/help_parser/type_map.rb
     lib/help_parser/validate.rb
+    man/help_parser.1
     man/help_parser.md
     pkg/README.md
   ]
