@@ -10,12 +10,12 @@ require_relative 'help_parser/completion'
 require_relative 'help_parser/options'
 require_relative 'help_parser/macros'
 
-# :reek:IrresponsibleModule
+# HelpParser namespace for library
 module HelpParser
   VERSION = '10.0.261205'
   autoload :Validate, 'help_parser/validate'
 
-  # :reek:UncommunicativeVariableName
+  # :reek:UncommunicativeVariableName e is standard
   def self.[](
     version = nil,
     help    = nil,
