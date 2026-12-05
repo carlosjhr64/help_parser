@@ -45,12 +45,6 @@ MISSING_USAGE
 MSG
 Matcher
 NOT_EXIST
-NOT_FLOAT
-NOT_FLOATS
-NOT_INTEGER
-NOT_INTEGERS
-NOT_STRING
-NOT_STRINGS
 NO_MATCH
 NoDupHash
 NoMatch
@@ -179,7 +173,6 @@ except
 exist
 existing
 exit
-f
 fetch
 files
 filter_map

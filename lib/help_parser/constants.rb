@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
+# Shared constants, patterns, messages, and utilities for HelpParser.
 # :reek:TooManyConstants
-# :reek:UncommunicativeVariableName
 module HelpParser
   VSN = %w[v version].freeze
   HLP = %w[h help].freeze
@@ -23,20 +23,17 @@ module HelpParser
   # usage
   FLAG       = /^--?(?<k>\w+)$/
   LITERAL    = /^(?<k>\w[\w.-]*:?)$/
-  # rubocop:disable-next Lint/MixedRegexpCaptureTypes
-  VARIABLE   = /^<(?<k>\w+)(=(?<t>[A-Z]+))?>(?<p>[+])?$/
+  VARIABLE   = /^<(?<k>\w+)(?:=(?<t>[A-Z]+))?>(?<p>[+])?$/
   FLAG_GROUP = /^:(?<k>\w+)(?<p>[+])?$/
 
   # spec --?w+
   SHORT = /^-(?<s>\w)$/
-  # rubocop:disable-next Lint/MixedRegexpCaptureTypes
-  LONG  = /^--(?<k>\w+)(=(?<t>[A-Z]+))?(,?\s+(?<d>[^-\s]\S*))?$/
+  LONG  = /^--(?<k>\w+)(?:=(?<t>[A-Z]+))?(?:,?\s+(?<d>[^-\s]\S*))?$/
 
   # spec -w,? --w+
   SHORT_LONG         = /^-(?<s>\w),?\s+--(?<k>\w+)$/
-  # rubocop:disable-next Lint/MixedRegexpCaptureTypes
   SHORT_LONG_DEFAULT =
-    /^-(?<s>\w),?\s+--(?<k>\w+)(=(?<t>[A-Z]+))?,?\s+(?<d>\S*)$/
+    /^-(?<s>\w),?\s+--(?<k>\w+)(?:=(?<t>[A-Z]+))?,?\s+(?<d>\S*)$/
 
   # spec W+ /~/
   TYPE_DEF = %r{^(?<t>[A-Z]+),?\s+/(?<r>\S+)/$}
@@ -75,12 +72,6 @@ module HelpParser
   MISSING_USAGE       = 'Missing usage'
   UNCOMPLETED_TYPES   = 'Uncompleted types definition'
   BAD_DEFAULT         = 'Default does not match type'
-  NOT_STRING          = 'Not a String'
-  NOT_STRINGS         = 'Not all Strings'
-  NOT_FLOAT           = 'Not a Float'
-  NOT_FLOATS          = 'Not all Floats'
-  NOT_INTEGER         = 'Not an Integer'
-  NOT_INTEGERS        = 'Not all Integers'
   NOT_EXIST           = 'Does not exist'
   # error messages, full:
   NO_MATCH            = 'Software Error: NoMatch was not caught by HelpParser.'
@@ -89,7 +80,9 @@ module HelpParser
 
   # lambda utilities
   MSG = ->(msg, *keys) { "#{msg}:  #{keys.join(' ')}" }
-  F2K = ->(f) { f[1] == '-' ? f[2..((f.index('=') || 0) - 1)] : f[1] }
+  F2K = lambda do |flag|
+    flag.start_with?('--') ? flag[2..].split('=', 2).first : flag[1]
+  end
   REDTTY = lambda do |msg, out = $stderr|
     out.tty? ? out.puts("\e[0;31;49m#{msg}\e[0m") : out.puts(msg)
   end
