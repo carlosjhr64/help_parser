@@ -31,7 +31,6 @@ Gem::Specification.new do |s|
     lib/help_parser/parse_help.rb
     lib/help_parser/type_map.rb
     lib/help_parser/validate.rb
-    pkg/README.md
   ]
   ## REQUIREMENTS ##
   s.required_ruby_version = '~> 4.0', '>= 4.0.0'
