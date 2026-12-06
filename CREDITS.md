@@ -11,3 +11,5 @@ please submit a pull request with the suggested addition.
 
 + [Antigravity](https://deepmind.google): AI pair programmer developed by
   Google DeepMind, assisting with code reviews, testing, and maintenance.
++ [Fluffy](https://muse.ai): AI agent (Muse Spark 1.3), contributing code
+  review, testing, and maintenance of the project wiki.

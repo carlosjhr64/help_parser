@@ -12,7 +12,7 @@ require_relative 'help_parser/macros'
 
 # HelpParser namespace for library
 module HelpParser
-  VERSION = '10.0.261205'
+  VERSION = '10.0.261206'
   autoload :Validate, 'help_parser/validate'
 
   # :reek:UncommunicativeVariableName e is standard

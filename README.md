@@ -1,6 +1,6 @@
 # Help Parser X: Judgment
 
-* [VERSION 10.0.261205](https://github.com/carlosjhr64/help_parser/releases)
+* [VERSION 10.0.261206](https://github.com/carlosjhr64/help_parser/releases)
 * [github](https://www.github.com/carlosjhr64/help_parser)
 * [rubygems](https://rubygems.org/gems/help_parser)
 
