@@ -1,0 +1,79 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'stringio'
+require 'help_parser'
+
+# Unit tests for HelpParser exception hierarchy and exit behavior.
+class TestExceptions < Test::Unit::TestCase
+  def test_base_exception_requires_message
+    assert_raises(ArgumentError) { HelpParser::HelpParserException.new }
+    err = HelpParser::HelpParserException.new('fail')
+    assert_equal 'fail', err.message
+    assert_equal 1, HelpParser::HelpParserException::EXIT_CODE
+  end
+
+  def test_exit_codes
+    assert_equal 0, HelpParser::VersionException::EXIT_CODE
+    assert_equal 0, HelpParser::HelpException::EXIT_CODE
+    assert_equal HelpParser::EX_USAGE, HelpParser::UsageError::EXIT_CODE
+    assert_equal HelpParser::EX_SOFTWARE, HelpParser::SoftwareError::EXIT_CODE
+    assert_equal HelpParser::EX_SOFTWARE, HelpParser::NoMatch::EXIT_CODE
+    assert_equal HelpParser::EX_CONFIG, HelpParser::HelpError::EXIT_CODE
+  end
+
+  def test_no_match_forces_message
+    err = HelpParser::NoMatch.new
+    assert_equal HelpParser::NO_MATCH, err.message
+    assert_raises(ArgumentError) { HelpParser::NoMatch.new('custom') }
+  end
+
+  def test_zero_code_exits_to_stdout
+    status, out, err = capture_exit { HelpParser::VersionException.new('1.0') }
+    assert_equal 0, status
+    assert_equal "1.0\n", out
+    assert_empty err
+  end
+
+  def test_help_exception_exits_to_stdout
+    status, out, err = capture_exit { HelpParser::HelpException.new('help') }
+    assert_equal 0, status
+    assert_equal "help\n", out
+    assert_empty err
+  end
+
+  def test_nonzero_code_exits_to_stderr
+    status, out, err = capture_exit { HelpParser::UsageError.new('bad usage') }
+    assert_equal HelpParser::EX_USAGE, status
+    assert_empty out
+    assert_equal "bad usage\n", err
+  end
+
+  def test_help_error_exits_with_config_code
+    status, out, err = capture_exit { HelpParser::HelpError.new('bad help') }
+    assert_equal HelpParser::EX_CONFIG, status
+    assert_empty out
+    assert_equal "bad help\n", err
+  end
+
+  private
+
+  def capture_exit
+    out = StringIO.new
+    err = StringIO.new
+    status = run_with_stdio(out, err) { yield.exit }
+    [status, out.string, err.string]
+  end
+
+  def run_with_stdio(out, err, &)
+    old_out = $stdout
+    old_err = $stderr
+    $stdout = out
+    $stderr = err
+    assert_raises(SystemExit, &).status
+  ensure
+    $stdout = old_out
+    $stderr = old_err
+  end
+end

@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser::ParseHelp.
+class TestParseHelp < Test::Unit::TestCase
+  SAMPLE = <<~HELP
+    Intro text before any section.
+
+    Usage:
+      cmd [:options] [<file> [extra]]	run cmd
+
+    Prose note without leading space.
+
+    Options:
+      -v, --verbose	be verbose
+      -n, --num=INT 5	count
+      	continuation comment
+
+    # Trailing comment stops parsing
+    Ignored:
+      -x	never parsed
+  HELP
+
+  def test_parses_sections_and_stops_at_hash
+    specs = HelpParser::ParseHelp.new(SAMPLE).specs
+    assert_equal %w[usage options], specs.keys
+    assert_equal [%w[-v --verbose], %w[-n --num=INT 5]], specs['options']
+  end
+
+  def test_parses_nested_usage_brackets
+    specs = HelpParser::ParseHelp.new(SAMPLE).specs
+    expected = [['cmd', [':options'], ['<file>', ['extra']]]]
+    assert_equal expected, specs['usage']
+  end
+
+  def test_duplicate_section_raises_help_error
+    dup_help = "Options:\n  -a\ta\nOptions:\n  -b\tb\n"
+    err = assert_raises(HelpParser::HelpError) do
+      HelpParser::ParseHelp.new(dup_help)
+    end
+    assert_equal HelpParser::MSG[HelpParser::DUP_KEY, 'options'], err.message
+  end
+
+  def test_empty_help_returns_empty_specs
+    assert_empty HelpParser::ParseHelp.new('').specs
+  end
+end

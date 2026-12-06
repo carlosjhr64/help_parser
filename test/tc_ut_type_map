@@ -1,0 +1,76 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser::TypeMap.
+class TestTypeMap < Test::Unit::TestCase
+  TYPED_HELP = <<~'HELP'
+    Usage:
+      cmd [:options] <count=INT> <files=FILE>+
+
+    Options:
+      --port=INT	port number
+
+    Types:
+      INT  /^\d+$/
+      FILE /^\S+$/
+  HELP
+
+  def test_builds_key_types_and_regexes
+    map = HelpParser::TypeMap.new(HelpParser::ParseHelp.new(TYPED_HELP).specs)
+    assert_equal({ 'count' => 'INT', 'files' => 'FILE', 'port' => 'INT' },
+                 map.key_types)
+    assert_equal({ 'INT' => /^\d+$/, 'FILE' => /^\S+$/ }, map.regexes)
+  end
+
+  def test_regexes_nil_without_types_section
+    help = "Usage:\n  cmd <num=INT>\n"
+    map = HelpParser::TypeMap.new(HelpParser::ParseHelp.new(help).specs)
+    assert_nil map.regexes
+    assert_equal({ 'num' => 'INT' }, map.key_types)
+  end
+
+  def test_consistent_duplicate_type_allowed
+    help = <<~HELP
+      Usage:
+        cmd <n=INT>
+        cmd other <n=INT>
+    HELP
+    map = HelpParser::TypeMap.new(HelpParser::ParseHelp.new(help).specs)
+    assert_equal({ 'n' => 'INT' }, map.key_types)
+  end
+
+  def test_inconsistent_type_raises_help_error
+    help = <<~HELP
+      Usage:
+        cmd <n=INT>
+        cmd other <n=STR>
+    HELP
+    specs = HelpParser::ParseHelp.new(help).specs
+    err = assert_raises(HelpParser::HelpError) { HelpParser::TypeMap.new(specs) }
+    assert_match(/Inconsistent use of variable/, err.message)
+  end
+
+  def test_bad_regex_raises_help_error
+    err = assert_raises(HelpParser::HelpError) do
+      HelpParser::TypeMap.compile_regex('BAD', '/[/')
+    end
+    assert_equal HelpParser::MSG[HelpParser::BAD_REGEX, 'BAD', '/[/'],
+                 err.message
+  end
+
+  def test_unexpected_token_raises_software_error
+    err = assert_raises(HelpParser::SoftwareError) do
+      HelpParser::TypeMap.record_key_type({}, 'not=a=valid=token')
+    end
+    assert_match(/Unexpected string/, err.message)
+  end
+
+  def test_duplicate_type_definition_raises_help_error
+    help = "Types:\n  INT /^\\d+$/\n  INT /^[0-9]+$/\n"
+    specs = HelpParser::ParseHelp.new(help).specs
+    assert_raises(HelpParser::HelpError) { HelpParser::TypeMap.new(specs) }
+  end
+end

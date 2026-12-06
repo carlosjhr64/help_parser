@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser::NoDupHash and HelpParser::ArgvHash.
+class TestAliases < Test::Unit::TestCase
+  def test_no_dup_hash_stores_and_converts
+    hash = HelpParser::NoDupHash.new
+    hash['a'] = 1
+    hash['b'] = nil
+    assert_equal({ 'a' => 1, 'b' => nil }, hash.to_h)
+    assert_instance_of Hash, hash.to_h
+  end
+
+  def test_no_dup_hash_rejects_duplicates
+    hash = HelpParser::NoDupHash.new
+    hash['key'] = false
+    err = assert_raises(HelpParser::HelpError) { hash['key'] = true }
+    assert_equal HelpParser::MSG[HelpParser::DUP_KEY, 'key'], err.message
+  end
+
+  def test_argv_hash_stores_and_converts
+    hash = HelpParser::ArgvHash.new
+    hash[0] = 'cmd'
+    hash['v'] = true
+    assert_equal({ 0 => 'cmd', 'v' => true }, hash.to_h)
+    assert_instance_of Hash, hash.to_h
+  end
+
+  def test_argv_hash_rejects_duplicates
+    hash = HelpParser::ArgvHash.new
+    hash['flag'] = nil
+    err = assert_raises(HelpParser::UsageError) { hash['flag'] = true }
+    assert_equal HelpParser::MSG[HelpParser::DUP_KEY, 'flag'], err.message
+  end
+end

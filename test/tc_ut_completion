@@ -1,0 +1,108 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser::Completion (Matcher, Padder, TypeChecker).
+class TestCompletion < Test::Unit::TestCase
+  HELP = <<~'HELP'
+    Usage:
+      cmd [:options+] <file>
+      cmd [<a=INT> extra] <x=INT> <y=INT>
+
+    Options:
+      -v, --verbose	verbose
+      -n, --num=INT 5	number
+      --label default	label
+
+    Types:
+      INT /^\d+$/
+  HELP
+
+  def test_matches_usage_and_pads_short_and_long
+    hash = complete(HELP, ['cmd', '-v', '-n', '--label', 'foo.txt'])
+    assert_equal true, hash['verbose']
+    assert_equal '5', hash['num']
+    assert_equal 'default', hash['label']
+    assert_equal 'foo.txt', hash['file']
+  end
+
+  def test_long_flag_pads_short_and_preserves_explicit_value
+    hash = complete(HELP, ['cmd', '--num=99', 'foo.txt'])
+    assert_equal true, hash['n']
+    assert_equal '99', hash['num']
+  end
+
+  def test_optional_rollback_does_not_leak_cached_variable
+    hash = complete(HELP, %w[cmd 1 2])
+    assert_nil hash['a']
+    assert_equal '1', hash['x']
+    assert_equal '2', hash['y']
+  end
+
+  def test_unrecognized_flag_and_usage_mismatch
+    err = assert_raises(HelpParser::UsageError) do
+      complete(HELP, ['cmd', '--bogus', 'foo.txt'])
+    end
+    assert_match(/Unrecognized/, err.message)
+
+    err = assert_raises(HelpParser::UsageError) { complete(HELP, ['cmd']) }
+    assert_equal HelpParser::MATCH_USAGE, err.message
+  end
+
+  def test_redundant_short_and_long_raises_usage_error
+    err = assert_raises(HelpParser::UsageError) do
+      complete(HELP, ['cmd', '-v', '--verbose', 'foo.txt'])
+    end
+    assert_equal HelpParser::MSG[HelpParser::REDUNDANT, 'v', 'verbose'],
+                 err.message
+  end
+
+  def test_type_check_rejects_bad_value_and_boolean_flag
+    err = assert_raises(HelpParser::UsageError) do
+      complete(HELP, ['cmd', '--num=abc', 'foo.txt'])
+    end
+    assert_match(/--num=abc !~ INT/, err.message)
+
+    no_default = "Options:\n  --num=INT\tnum\nTypes:\n  INT /^\\d+$/\n"
+    err = assert_raises(HelpParser::UsageError) do
+      complete(no_default, ['cmd', '--num'])
+    end
+    assert_match(/--num !~ INT/, err.message)
+  end
+
+  def test_argf_replaces_argv_and_rejects_missing_file
+    help = "Usage:\n  cmd <files=ARGF>+\nTypes:\n  ARGF /^.+$/\n"
+    saved = ARGV.dup
+    complete(help, ['cmd', __FILE__])
+    assert_equal [__FILE__], ARGV
+
+    err = assert_raises(HelpParser::UsageError) do
+      complete(help, ['cmd', '/no/such/help_parser_test_file'])
+    end
+    assert_match(/Does not exist/, err.message)
+  ensure
+    ARGV.replace(saved)
+  end
+
+  def test_type_check_validates_array_variables
+    help = "Usage:\n  cmd <nums=INT>+\nTypes:\n  INT /^\\d+$/\n"
+    hash = complete(help, %w[cmd 10 20])
+    assert_equal %w[10 20], hash['nums']
+
+    err = assert_raises(HelpParser::UsageError) do
+      complete(help, %w[cmd 10 bad])
+    end
+    assert_match(/--nums=bad !~ INT/, err.message)
+  end
+
+  private
+
+  def complete(help, argv)
+    hash = HelpParser::ParseArgv.new(argv).to_h
+    specs = HelpParser::ParseHelp.new(help).specs
+    HelpParser::Completion.new(hash, specs)
+    hash
+  end
+end

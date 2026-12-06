@@ -1,0 +1,93 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'stringio'
+require 'help_parser'
+
+# Unit tests for HelpParser constants, patterns, and lambdas.
+class TestConstants < Test::Unit::TestCase
+  # Minimal IO double that reports tty? as true.
+  class FakeTty
+    attr_reader :output
+
+    def initialize = (@output = +'')
+    def tty? = true
+    def puts(str) = @output << "#{str}\n"
+  end
+
+  def test_exit_codes_and_reserved_names
+    assert_equal 64, HelpParser::EX_USAGE
+    assert_equal 70, HelpParser::EX_SOFTWARE
+    assert_equal 78, HelpParser::EX_CONFIG
+    assert_equal %w[exclusive inclusive conditional], HelpParser::FLAG_CLUMPS
+    assert_equal %w[usage types exclusive inclusive conditional],
+                 HelpParser::RESERVED
+  end
+
+  def test_section_name_pattern
+    assert_equal 'Options', HelpParser::SECTION_NAME.match('Options:')[:name]
+    refute_match HelpParser::SECTION_NAME, 'options:'
+    refute_match HelpParser::SECTION_NAME, 'A:'
+    refute_match HelpParser::SECTION_NAME, 'Options: '
+  end
+
+  def test_usage_token_patterns
+    assert_equal 'foo', HelpParser::FLAG.match('--foo')[:k]
+    assert_equal 'sub-cmd', HelpParser::LITERAL.match('sub-cmd')[:k]
+    assert_equal 'opts', HelpParser::FLAG_GROUP.match(':opts+')[:k]
+    assert_equal '+', HelpParser::FLAG_GROUP.match(':opts+')[:p]
+    refute_match HelpParser::FLAG_GROUP, ':opts-'
+  end
+
+  def test_variable_pattern
+    match = HelpParser::VARIABLE.match('<nums=INT>+')
+    assert_equal %w[nums INT +], match.values_at(:k, :t, :p)
+    plain = HelpParser::VARIABLE.match('<file>')
+    assert_equal ['file', nil, nil], plain.values_at(:k, :t, :p)
+    refute_match HelpParser::VARIABLE, '<n=int>'
+  end
+
+  def test_option_spec_patterns
+    assert_equal 'v', HelpParser::SHORT.match('-v')[:s]
+    long = HelpParser::LONG.match('--num=INT, 42')
+    assert_equal %w[num INT 42], long.values_at(:k, :t, :d)
+    refute_match HelpParser::LONG, '--num -other'
+    pair = HelpParser::SHORT_LONG.match('-v, --verbose')
+    assert_equal %w[v verbose], pair.values_at(:s, :k)
+  end
+
+  def test_short_long_default_pattern
+    match = HelpParser::SHORT_LONG_DEFAULT.match('-n, --num=INT 5')
+    assert_equal %w[n num INT 5], match.values_at(:s, :k, :t, :d)
+    plain = HelpParser::SHORT_LONG_DEFAULT.match('-n --num default')
+    assert_equal ['n', 'num', nil, 'default'],
+                 plain.values_at(:s, :k, :t, :d)
+  end
+
+  def test_type_def_and_x_def_patterns
+    type = HelpParser::TYPE_DEF.match('INT, /^\d+$/')
+    assert_equal ['INT', '^\d+$'], type.values_at(:t, :r)
+    refute_match HelpParser::TYPE_DEF, 'int /^\d+$/'
+    assert_match HelpParser::X_DEF, 'foo bar baz'
+    refute_match HelpParser::X_DEF, 'single'
+  end
+
+  def test_msg_and_f2k_lambdas
+    assert_equal 'Err:  a b', HelpParser::MSG['Err', 'a', 'b']
+    assert_equal 'v', HelpParser::F2K['-v']
+    assert_equal 'verbose', HelpParser::F2K['--verbose']
+    assert_equal 'num', HelpParser::F2K['--num=INT']
+    assert_equal 'key', HelpParser::F2K['--key=a=b']
+  end
+
+  def test_redtty_plain_and_tty
+    plain = StringIO.new
+    HelpParser::REDTTY['boom', plain]
+    assert_equal "boom\n", plain.string
+
+    tty = FakeTty.new
+    HelpParser::REDTTY['boom', tty]
+    assert_equal "\e[0;31;49mboom\e[0m\n", tty.output
+  end
+end

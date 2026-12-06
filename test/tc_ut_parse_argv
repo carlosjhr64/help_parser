@@ -1,0 +1,52 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser::ParseArgv.
+class TestParseArgv < Test::Unit::TestCase
+  def test_positionals_and_short_flags
+    parsed = HelpParser::ParseArgv.new(['cmd', '-a', '-bc', 'file'])
+    expected = { 0 => 'cmd', 'a' => true, 'b' => true, 'c' => true,
+                 1 => 'file' }
+    assert_equal expected, parsed.to_h
+    assert_instance_of Hash, parsed.to_h
+  end
+
+  def test_long_flags_with_and_without_values
+    argv = ['cmd', '--flag', '--num=42', '--expr=a=b', '--empty=']
+    expected = { 0 => 'cmd', 'flag' => true, 'num' => '42',
+                 'expr' => 'a=b', 'empty' => '' }
+    assert_equal expected, HelpParser::ParseArgv.new(argv).to_h
+  end
+
+  def test_stop_flags_halt_without_mutating_argv
+    argv = ['cmd', '-a', '--', '-b', 'rest']
+    assert_equal({ 0 => 'cmd', 'a' => true },
+                 HelpParser::ParseArgv.new(argv).to_h)
+    assert_equal ['cmd', '-a', '--', '-b', 'rest'], argv
+
+    dash = ['cmd', '-', '-b']
+    assert_equal({ 0 => 'cmd' }, HelpParser::ParseArgv.new(dash).to_h)
+  end
+
+  def test_duplicate_flags_raise_usage_error
+    assert_raises(HelpParser::UsageError) do
+      HelpParser::ParseArgv.new(['cmd', '-a', '-a'])
+    end
+    assert_raises(HelpParser::UsageError) do
+      HelpParser::ParseArgv.new(['cmd', '-aa'])
+    end
+    assert_raises(HelpParser::UsageError) do
+      HelpParser::ParseArgv.new(['cmd', '--foo=1', '--foo=2'])
+    end
+  end
+
+  def test_to_h_returns_independent_copy
+    parsed = HelpParser::ParseArgv.new(['cmd', '-v'])
+    copy = parsed.to_h
+    copy['extra'] = true
+    assert_equal({ 0 => 'cmd', 'v' => true }, parsed.to_h)
+  end
+end

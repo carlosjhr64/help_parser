@@ -1,0 +1,81 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'stringio'
+require 'help_parser'
+
+# Unit tests for top-level HelpParser entry point and metadata.
+class TestHelpParser < Test::Unit::TestCase
+  HELP = <<~HELP
+    Usage:
+      cmd [:options]
+
+    Options:
+      -f, --flag	enable flag
+  HELP
+
+  def test_version_format
+    assert_match(/\A\d+\.\d+\.\d+\z/, HelpParser::VERSION)
+  end
+
+  def test_brackets_returns_options
+    opts = HelpParser['1.2.3', HELP, ['cmd', '-f']]
+    assert_instance_of HelpParser::Options, opts
+    assert_equal true, opts.flag
+  end
+
+  def test_brackets_default_argv
+    saved = ARGV.dup
+    ARGV.replace([])
+    opts = HelpParser[nil, nil]
+    assert_equal File.basename($PROGRAM_NAME), opts[0]
+  ensure
+    ARGV.replace(saved)
+  end
+
+  def test_brackets_exits_on_version_flag
+    status, out, err = capture_exit { HelpParser['9.9.9', HELP, ['cmd', '-v']] }
+    assert_equal 0, status
+    assert_equal "9.9.9\n", out
+    assert_empty err
+  end
+
+  def test_brackets_exits_on_usage_error
+    status, out, err = capture_exit do
+      HelpParser[nil, HELP, ['cmd', '--bogus']]
+    end
+    assert_equal HelpParser::EX_USAGE, status
+    assert_empty out
+    assert_match(/Unrecognized/, err)
+  end
+
+  def test_brackets_validates_on_double_help
+    bad_help = "Usage:\n  cmd [unbalanced\n"
+    status, _out, err = capture_exit do
+      HelpParser[nil, bad_help, ['cmd', '-h', '--help']]
+    end
+    assert_equal HelpParser::EX_CONFIG, status
+    assert_match(/Unbalanced brackets/, err)
+  end
+
+  private
+
+  def capture_exit(&)
+    out = StringIO.new
+    err = StringIO.new
+    status = run_with_stdio(out, err, &)
+    [status, out.string, err.string]
+  end
+
+  def run_with_stdio(out, err, &)
+    old_out = $stdout
+    old_err = $stderr
+    $stdout = out
+    $stderr = err
+    assert_raises(SystemExit, &).status
+  ensure
+    $stdout = old_out
+    $stderr = old_err
+  end
+end

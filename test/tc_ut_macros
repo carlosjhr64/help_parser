@@ -1,0 +1,62 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser value conversion macros.
+class TestMacros < Test::Unit::TestCase
+  NAMES = %i[ut_int ut_int2 ut_flt ut_rat ut_up ut_split ut_csv].freeze
+
+  def teardown
+    NAMES.each do |name|
+      HelpParser::Options.remove_method(name) if
+        HelpParser::Options.method_defined?(name)
+    end
+  end
+
+  def test_integer_scalar_array_and_nil
+    HelpParser.integer :ut_int, :ut_int2
+    opts = HelpParser::Options.new(nil, nil, ['cmd', '--ut_int=42'])
+    assert_equal 42, opts.ut_int
+    assert_nil opts.ut_int2
+
+    opts['ut_int'] = %w[1 2 3]
+    assert_equal [1, 2, 3], opts.ut_int
+  end
+
+  def test_float_and_rational
+    HelpParser.float :ut_flt
+    HelpParser.rational :ut_rat
+    opts = HelpParser::Options.new(nil, nil,
+                                   ['cmd', '--ut_flt=3.5', '--ut_rat=2/3'])
+    assert_equal 3.5, opts.ut_flt
+    assert_equal Rational(2, 3), opts.ut_rat
+  end
+
+  def test_map_custom_converter
+    HelpParser.map :ut_up, map: :upcase
+    opts = HelpParser::Options.new(nil, nil, ['cmd', '--ut_up=abc'])
+    assert_equal 'ABC', opts.ut_up
+    opts['ut_up'] = %w[a b]
+    assert_equal %w[A B], opts.ut_up
+  end
+
+  def test_split_and_csv
+    HelpParser.split :ut_split, sep: ':', map: :to_i
+    HelpParser.csv :ut_csv
+    opts = HelpParser::Options.new(
+      nil, nil, ['cmd', '--ut_split=1:2:3', '--ut_csv=a, b , c']
+    )
+    assert_equal [1, 2, 3], opts.ut_split
+    assert_equal %w[a b c], opts.ut_csv
+  end
+
+  def test_csv_with_array_and_nil
+    HelpParser.csv :ut_csv
+    opts = HelpParser::Options.new(nil, nil, ['cmd'])
+    assert_nil opts.ut_csv
+    opts['ut_csv'] = ['a, b', 'c, d']
+    assert_equal [%w[a b], %w[c d]], opts.ut_csv
+  end
+end

@@ -1,0 +1,107 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require 'help_parser'
+
+# Unit tests for HelpParser::Validate (syntax, UsageCheck, TypeCheck).
+class TestValidate < Test::Unit::TestCase
+  VALID_HELP = <<~'HELP'
+    Usage:
+      cmd [:options+] <file>
+
+    Options:
+      -a, --alpha	alpha
+      -b, --beta	beta
+      -n, --num=INT 5	count
+
+    Exclusive:
+      alpha beta
+
+    Types:
+      INT /^\d+$/
+  HELP
+
+  def test_valid_help_succeeds
+    specs = HelpParser::Validate.new(VALID_HELP).specs
+    assert_equal %w[usage options exclusive types], specs.keys
+  end
+
+  def test_extraneous_spaces_raises_help_error
+    help = "Options:\n   \n  -a\ta\n"
+    err = assert_raises(HelpParser::HelpError) { HelpParser::Validate.new(help) }
+    assert_equal HelpParser::EXTRANEOUS_SPACES, err.message
+  end
+
+  def test_unbalanced_brackets_raises_help_error
+    ['cmd [a', 'cmd a]', 'cmd ][a'].each do |line|
+      err = assert_raises(HelpParser::HelpError) do
+        HelpParser::Validate.new("Usage:\n  #{line}\n")
+      end
+      assert_match(/Unbalanced brackets/, err.message)
+    end
+  end
+
+  def test_unrecognized_specs_raise_help_error
+    assert_help_error(/Unrecognized type spec/, "Types:\n  bad /x/\n")
+    assert_help_error(/Unrecognized exclusive/, "Exclusive:\n  onlyone\n")
+    assert_help_error(/Unrecognized option/, "Options:\n  bad_opt\tdesc\n")
+    assert_help_error(/Unrecognized usage token/, "Usage:\n  cmd --foo\n")
+  end
+
+  def test_duplicate_word_and_duplicate_flag
+    assert_help_error(/Duplicate word/, "Usage:\n  cmd foo foo\n")
+    dup_flag = "Options:\n  -a\ta\nOther:\n  -a\tagain\n"
+    assert_help_error(/Duplicate flag/, dup_flag)
+  end
+
+  def test_clump_errors
+    dup_clump = "Options:\n  -a\ta\n  -b\tb\nExclusive:\n  a b\n  b a\n"
+    assert_help_error(/Duplicate exclusive/, dup_clump)
+
+    self_dup = "Options:\n  -a\ta\nExclusive:\n  a a\n"
+    assert_help_error(/Duplicate exclusive/, self_dup)
+
+    unseen = "Options:\n  -a\ta\nExclusive:\n  a z\n"
+    assert_help_error(/Undefined flag/, unseen)
+  end
+
+  def test_usage_section_and_variable_consistency
+    assert_help_error(/Section not defined/, "Usage:\n  cmd :missing\n")
+    assert_help_error(/Missing cases/, "Options:\n")
+
+    unused = "Usage:\n  cmd\nOptions:\n  -a\ta\n"
+    assert_help_error(/Missing usage/, unused)
+
+    inconsistent = "Usage:\n  cmd <f>\n  cmd <f>+\n"
+    assert_help_error(/Inconsistent use of variable/, inconsistent)
+  end
+
+  def test_uncompleted_types_raises_help_error
+    uncompleted = <<~'HELP'
+      Usage:
+        cmd <n=INT>
+      Types:
+        INT /^\d+$/
+        EXTRA /^x$/
+    HELP
+    assert_help_error(/Uncompleted types/, uncompleted)
+  end
+
+  def test_bad_default_raises_help_error
+    bad_default = <<~'HELP'
+      Options:
+        -n, --num=INT abc	bad default
+      Types:
+        INT /^\d+$/
+    HELP
+    assert_help_error(/Default does not match type/, bad_default)
+  end
+
+  private
+
+  def assert_help_error(pattern, help)
+    err = assert_raises(HelpParser::HelpError) { HelpParser::Validate.new(help) }
+    assert_match(pattern, err.message)
+  end
+end
